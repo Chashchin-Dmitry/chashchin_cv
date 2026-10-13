@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Вертикальное отклонение от плоскости</title>
+<style>
+:root {
+  --bg: #fbfaf7;
+  --ink: #141414;
+  --ink2: #4a4945;
+  --muted: #8a8984;
+  --line: #e2e0da;
+  --card: #f2f0eb;
+  --blue: #2a78d6;
+  --orange: #eb6834;
+  --aqua: #1baf7a;
+  --blue-soft: #e6effa;
+}
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); }
+body {
+  font-family: -apple-system, "SF Pro Text", "Helvetica Neue", "PT Sans", sans-serif;
+  color: var(--ink);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  font-feature-settings: "kern", "liga", "tnum";
+}
+.slide {
+  width: 1280px; height: 720px; position: relative; overflow: hidden;
+  padding: 64px 80px 70px; page-break-after: always; break-after: page;
+  background: var(--bg);
+}
+.slide:last-child { page-break-after: auto; break-after: auto; }
+.kicker {
+  font-size: 15px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--blue); font-weight: 600; margin-bottom: 14px;
+}
+h1 { font-size: 46px; line-height: 1.12; font-weight: 700; letter-spacing: -0.015em; }
+h2 { font-size: 38px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 30px; max-width: 1080px; }
+h3 { font-size: 21px; font-weight: 650; margin-bottom: 8px; }
+p, li { font-size: 21px; line-height: 1.42; color: var(--ink2); }
+b, strong { color: var(--ink); font-weight: 650; }
+ul { list-style: none; }
+ul li { position: relative; padding-left: 22px; margin-bottom: 10px; }
+ul li::before { content: ""; position: absolute; left: 0; top: 12px; width: 8px; height: 8px; border-radius: 2px; background: var(--blue); }
+.foot {
+  position: absolute; left: 80px; right: 80px; bottom: 26px;
+  display: flex; justify-content: space-between; font-size: 13px; color: var(--muted);
+  border-top: 1px solid var(--line); padding-top: 10px;
+}
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.card { background: var(--card); border-radius: 14px; padding: 22px 24px; }
+.card p, .card li { font-size: 18px; }
+.mono { font-family: "SF Mono", Menlo, monospace; }
+.formula {
+  font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+  font-size: 25px; color: var(--ink); background: #fff; border: 1px solid var(--line);
+  border-radius: 10px; padding: 12px 18px; display: inline-block; margin: 6px 0;
+}
+.formula i { font-style: italic; }
+.tag { display: inline-block; font-size: 14px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--blue-soft); color: var(--blue); margin-bottom: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 18px; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; padding: 10px 14px; border-bottom: 2px solid var(--ink); }
+td { padding: 11px 14px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; line-height: 1.32; }
+td:first-child { color: var(--ink); font-weight: 600; }
+tr.hl td { background: var(--blue-soft); }
+.note { font-size: 15px; color: var(--muted); line-height: 1.4; }
+.big { font-size: 64px; font-weight: 750; letter-spacing: -0.03em; line-height: 1; color: var(--blue); }
+svg text { font-family: -apple-system, "Helvetica Neue", "PT Sans", sans-serif; }
+.tasks .card { padding: 26px 26px 30px; min-height: 196px; }
+.tasks .card h3 { font-size: 23px; margin-bottom: 10px; }
+.tasks .card p { font-size: 19px; }
+.cases .card p, .cases .card li { font-size: 19px; }
+.cmp td { font-size: 19px; padding: 15px 14px; }
+.code { font-family: "SF Mono", Menlo, monospace; font-size: 15px; line-height: 1.5; background: #141414; color: #e8e6e1; border-radius: 10px; padding: 14px 18px; margin-top: 8px; white-space: pre; }
+.code.small { font-size: 13px; padding: 10px 14px; }
+.code .c { color: #8fb8ec; }
+.chain { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 17px; color: var(--muted); margin-top: 8px; }
+.chain span { background: var(--card); color: var(--ink); border-radius: 8px; padding: 6px 10px; font-family: "SF Mono", Menlo, monospace; font-size: 15px; }
+.chain span.hl { background: var(--blue); color: #fff; }
+.shot { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
+.ph { height: 400px; border-radius: 10px; background: var(--card); border: 2px dashed #c9c6bf; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); font-size: 17px; line-height: 1.4; }
+</style>
+
+</head>
+<body>
+<!-- 1. Название -->
+<section class="slide" style="display:flex;flex-direction:column;justify-content:space-between;padding-top:80px">
+  <div>
+    <div class="kicker">Реферат · тема 7 · CloudCompare и Python</div>
+    <h1 style="font-size:50px;max-width:1080px">Вертикальное отклонение от&nbsp;заданной наклонной плоскости как вычисляемое поле</h1>
+  </div>
+  <div class="grid2" style="gap:40px;align-items:end">
+    <div>
+      <p><b>Задача:</b> для каждой точки облака получить знаковое поле <span class="formula" style="font-size:22px;padding:4px 12px">dz = Z − (0.1·X + 1)</span> двумя независимыми способами и сравнить результаты по ID.</p>
+      <p style="margin-top:12px"><b>Учебная цель:</b> построить одно поле цепочкой арифметики в&nbsp;CloudCompare и&nbsp;векторной формулой в&nbsp;NumPy.</p>
+    </div>
+    <div style="text-align:right">
+      <p style="font-size:20px;color:var(--ink)"><b>Чащин Дмитрий Владимирович</b>, М01-604</p>
+      <p style="font-size:17px">Модели и методы обработки пространственной информации<br>ЦИТиС, МФТИ · 2026</p>
+    </div>
+  </div>
+  <div class="foot"><span>Вертикальное отклонение от плоскости</span><span>1</span></div>
+</section>
+
+<!-- 2. Данные -->
+<section class="slide">
+  <div class="kicker">01 · Общие данные</div>
+  <h2>300 точек, три слоя вокруг плоскости z&nbsp;=&nbsp;0.1x&nbsp;+&nbsp;1</h2>
+  <div style="display:grid;grid-template-columns:1fr 600px;gap:36px;align-items:start">
+    <div>
+      <table>
+        <tr><th>ID</th><th>Положение</th><th>Ожидаемое dz</th></tr>
+        <tr><td>1–100</td><td>на плоскости</td><td>0 м</td></tr>
+        <tr><td>101–200</td><td>выше на 5 см</td><td>+0.05 м</td></tr>
+        <tr><td>201–300</td><td>ниже на 5 см</td><td>−0.05 м</td></tr>
+      </table>
+      <ul style="margin-top:20px">
+        <li style="font-size:18px">X, Y ∈ [0, 5] м, равномерно, <b>seed 42</b></li>
+        <li style="font-size:18px">ASCII <span class="mono">data/source.txt</span>: <span class="mono">X Y Z ID</span>, разделитель — пробел</li>
+        <li style="font-size:18px">XYZ — 6 знаков после запятой (метры), ID — целое</li>
+        <li style="font-size:18px">RGB нет; один исходник для обеих сред</li>
+      </ul>
+    </div>
+    <div>
+      <img src="figures/side_view.svg" width="600" alt="Вид сбоку: три слоя точек вокруг плоскости">
+      <p class="note">Вид сбоку X–Z. Цвет — dz по общей шкале ±0.05 м, линия — заданная плоскость.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Вертикальное отклонение от плоскости</span><span>2</span></div>
+</section>
+
+<!-- 3. Метод -->
+<section class="slide">
+  <div class="kicker">02 · Метод</div>
+  <h2>Одна формула — две цепочки операций</h2>
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:36px;align-items:start">
+    <table style="font-size:17px">
+      <tr><th>Шаг</th><th>CloudCompare</th><th>Python</th></tr>
+      <tr><td>Координаты</td><td>Export coordinate(s) to SF(s): X, Z</td><td><span class="mono">np.loadtxt(…, unpack=True)</span></td></tr>
+      <tr><td>0.1·X</td><td>Arithmetic: X_coord × 0.1</td><td><span class="mono">A * x</span></td></tr>
+      <tr><td>+ 1</td><td>Arithmetic: a_X + 1</td><td><span class="mono">+ B</span></td></tr>
+      <tr><td>dz</td><td>Arithmetic: Z_coord − plane_z</td><td><span class="mono">z − (A*x + B)</span></td></tr>
+      <tr><td>Шкала</td><td>Color Scales Manager: −0.05 синий, 0 белый, +0.05 красный</td><td>Plotly <span class="mono">colorscale</span>, <span class="mono">cmin/cmax</span></td></tr>
+    </table>
+    <div>
+      <img src="figures/vertical_vs_normal.svg" width="500" style="margin:-20px 0 -10px -20px" alt="Вертикальное отклонение и расстояние по нормали">
+      <p style="font-size:18px;margin-top:4px"><b>dz — не кратчайшее расстояние.</b> Для наклонной плоскости <span class="mono">d = dz / √(1 + a²)</span>: при dz = 0.05 м и a = 0.1 получаем <b>0.049752 м</b>.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Вертикальное отклонение от плоскости</span><span>3</span></div>
+</section>
+
+<!-- 4. Параметры и код -->
+<section class="slide">
+  <div class="kicker">03 · Реализация</div>
+  <h2>Параметры CloudCompare и ключевой код Python</h2>
+  <div class="grid2" style="gap:36px;grid-template-columns:1fr 1.1fr">
+    <div>
+      <h3>CloudCompare 2.13.2 — поля по шагам</h3>
+      <div class="chain">
+        <span>X_coord</span>→<span>a_X = 0.1·X_coord</span>→<span>plane_z = a_X + 1</span>→<span class="hl">dz = Z_coord − plane_z</span>
+      </div>
+      <p style="font-size:17px;margin-top:12px">Константы — через <b>Add constant SF</b>; работа на копии облака, промежуточные поля сохраняются с понятными именами. Шкала — <span class="mono">cloudcompare/dz_bwr.xml</span>, абсолютная, −0.05…+0.05.</p>
+      <p class="note" style="margin-top:12px">Та же цепочка командной строкой (резерв и воспроизводимость), <span class="mono">run_cc.sh</span>:</p>
+      <pre class="code small">-COORD_TO_SF X -RENAME_SF LAST X_coord
+-SF_ADD_CONST a_X 0.1 -SF_OP_SF a_X MULT X_coord
+-SF_ADD_CONST plane_z 1 -SF_OP_SF plane_z ADD a_X
+-SF_ADD_CONST dz 0 -SF_OP_SF dz ADD Z_coord
+-SF_OP_SF dz SUB plane_z</pre>
+    </div>
+    <div>
+      <h3>Python — <span class="mono" style="font-size:18px">src/compute_dz.py</span></h3>
+<pre class="code">A, B = 0.1, 1.0
+x, y, z, ids = np.loadtxt("data/source.txt",
+                          comments="//", unpack=True)
+dz = z - (A * x + B)              <span class="c"># вертикальное, м</span>
+rmse = np.sqrt(np.mean(dz**2))
+np.savetxt("results/python_dz.txt",
+           np.c_[ids, x, y, z, dz], fmt=FMT)
+go.Scatter3d(..., marker=dict(color=dz,
+    colorscale=SCALE, cmin=-0.05, cmax=0.05))
+fig.write_html("results/dz_plotly.html",
+               include_plotlyjs=True)</pre>
+      <p class="note">Вход — только исходник; экспорт CloudCompare в&nbsp;расчёте не используется.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Вертикальное отклонение от плоскости</span><span>4</span></div>
+</section>
+
+<!-- 5. Демонстрация -->
+<section class="slide">
+  <div class="kicker">04 · Демонстрация</div>
+  <h2>Обе среды и первичная проверка</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr 300px;gap:22px;align-items:start">
+    <div>
+      <img class="shot" src="figures/cc_arithmetic.png" alt="CloudCompare: Arithmetic" onerror="this.outerHTML='<div class=ph>скриншот CloudCompare<br>Edit &gt; Scalar fields &gt; Arithmetic</div>'">
+      <p class="note" style="margin-top:6px">CloudCompare: Arithmetic, Z_coord − plane_z</p>
+    </div>
+    <div>
+      <img class="shot" src="figures/cc_result.png" alt="CloudCompare: поле dz" onerror="this.outerHTML='<div class=ph>скриншот CloudCompare<br>поле dz, вид спереди</div>'">
+      <p class="note" style="margin-top:6px">CloudCompare: активное поле dz, вид FRONT</p>
+    </div>
+    <div>
+      <h3>Порядок показа</h3>
+      <ol style="padding-left:20px">
+        <li style="font-size:16px;margin-bottom:6px">CloudCompare — 1:30: открыть, цепочка Arithmetic, шкала</li>
+        <li style="font-size:16px;margin-bottom:6px">Python — 1:15: код, <span class="mono">uv run</span>, <span class="mono">dz_plotly.html</span></li>
+        <li style="font-size:16px">Сопоставление — 0:45</li>
+      </ol>
+      <h3 style="margin-top:14px">Первичная проверка</h3>
+      <p style="font-size:16px">В обеих средах ровно три цвета: красный слой сверху, белый на плоскости, синий снизу. Min/max dz = ±0.050001 м.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Вертикальное отклонение от плоскости</span><span>5</span></div>
+</section>
+
+<!-- 6. Сравнение -->
+<section class="slide">
+  <div class="kicker">05 · Сравнение по ID</div>
+  <h2>Совпадение до 1·10⁻⁶ м при допуске 1·10⁻⁵ м</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start">
+    <div>
+      <table style="font-size:16px">
+        <tr><th>ID</th><th>ожид., м</th><th>CC, м</th><th>Python, м</th><th>разн.</th></tr>
+        <tr><td>1</td><td>0</td><td>+0.000000</td><td>+0.000000</td><td>0</td></tr>
+        <tr><td>101</td><td>+0.05</td><td>+0.050000</td><td>+0.050000</td><td>0</td></tr>
+        <tr><td>201</td><td>−0.05</td><td>−0.050000</td><td>−0.050000</td><td>0</td></tr>
+        <tr class="hl"><td>все 300</td><td colspan="4">max |CC − ожид.| = max |Py − ожид.| = max |CC − Py| = 1.0·10⁻⁶</td></tr>
+        <tr><td>RMSE</td><td colspan="4">CC 0.040825 · Py 0.040825 · ожидаемое 0.05·√(2/3) = 0.040825</td></tr>
+        <tr><td>среднее</td><td colspan="4">CC +3·10⁻⁹ · Py −2·10⁻⁸ ≈ 0</td></tr>
+      </table>
+      <h3 style="margin-top:18px">Цвет ≠ данные</h3>
+      <p style="font-size:16px">Шкала CloudCompare дискретна: dz = 0 → RGB (252, 252, 255), а не чистый белый; +0.05 → (255, 1, 1), −0.05 → (0, 0, 255). <b>Смена шкалы не меняет dz</b> — только отображение.</p>
+    </div>
+    <div>
+      <h3>Откуда 10⁻⁶</h3>
+      <ul>
+        <li style="font-size:17px;margin-bottom:7px"><b>Округление исходника:</b> X и Z записаны с 6 знаками, Z = round(0.1·X + 1 ± 0.05) — до 5·10⁻⁷</li>
+        <li style="font-size:17px;margin-bottom:7px"><b>Запись результата</b> с 6 знаками — ещё до 5·10⁻⁷</li>
+        <li style="font-size:17px;margin-bottom:7px"><b>Скалярные поля CloudCompare — float32</b> (консоль: <span class="mono">scalar: float</span>), ~1·10⁻⁷ на значениях ~1.4 м</li>
+      </ul>
+      <img src="figures/dz_hist.svg" width="400" style="margin-top:4px" alt="Гистограммы dz обеих реализаций">
+    </div>
+  </div>
+  <div class="foot"><span>Вертикальное отклонение от плоскости · results/comparison.md</span><span>6</span></div>
+</section>
+
+<!-- 7. Выводы -->
+<section class="slide">
+  <div class="kicker">06 · Выводы</div>
+  <h2>Выводы и ограничения</h2>
+  <div class="grid2" style="gap:44px">
+    <div>
+      <h3>Выводы</h3>
+      <ul>
+        <li style="font-size:19px">Цепочка Arithmetic в&nbsp;CloudCompare и&nbsp;одна векторная строка NumPy дают одно и&nbsp;то же поле: все 300 ID совпали в&nbsp;пределах 1·10⁻⁶ м.</li>
+        <li style="font-size:19px">Контроль по статистике сошёлся: среднее ≈ 0, RMSE = 0.040825 м.</li>
+        <li style="font-size:19px">Знак dz читается однозначно: выше плоскости — плюс, ниже — минус.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Ограничения</h3>
+      <ul>
+        <li style="font-size:19px">Данные синтетические, плоскость задана заранее; в&nbsp;реальной задаче её сначала подбирают (МНК, RANSAC).</li>
+        <li style="font-size:19px">dz — вертикальное отклонение; расстояние по нормали меньше в&nbsp;√(1 + a²) раз.</li>
+        <li style="font-size:19px">float32 в&nbsp;CloudCompare: для больших координат нужен Global Shift, иначе точность поля падает.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note" style="margin-top:22px">Версии: CloudCompare 2.13.2 · Python 3.12.12 · NumPy 2.5.4 · Plotly 7.1.0 · Matplotlib 3.11.2</p>
+  <div class="foot"><span>Вертикальное отклонение от плоскости</span><span>7</span></div>
+</section>
+
+<!-- 8. Источники -->
+<section class="slide">
+  <div class="kicker">Источники</div>
+  <h2>Документация и материалы</h2>
+  <ol style="padding-left:22px">
+    <li style="font-size:18px;margin-bottom:10px">CloudCompare Wiki: Scalar fields — Arithmetic, Export coordinates to SF, Add constant SF. cloudcompare.org/doc/wiki</li>
+    <li style="font-size:18px;margin-bottom:10px">CloudCompare Wiki: Command line mode (‑COORD_TO_SF, ‑SF_OP_SF, ‑SF_ADD_CONST, ‑SF_COLOR_SCALE).</li>
+    <li style="font-size:18px;margin-bottom:10px">CloudCompare v2.6.1 — User manual (Color Scales Manager, Scalar fields).</li>
+    <li style="font-size:18px;margin-bottom:10px">NumPy documentation: numpy.loadtxt, numpy.savetxt. numpy.org/doc</li>
+    <li style="font-size:18px;margin-bottom:10px">Plotly Python: Scatter3d reference; Interactive HTML export (write_html). plotly.com/python</li>
+  </ol>
+  <p class="note" style="margin-top:16px">Исходник, оба результата, таблица проверки и скрипты: <span class="mono">github.com/Chashchin-Dmitry/chashchin_cv</span>, папка <span class="mono">cc-07-vertical-deviation</span>.</p>
+  <div class="foot"><span>Вертикальное отклонение от плоскости</span><span>8</span></div>
+</section>
+
+</body>
+</html>

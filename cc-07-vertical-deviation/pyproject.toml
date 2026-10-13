@@ -1,0 +1,10 @@
+[project]
+name = "cc-07-vertical-deviation"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "markdown>=3.11",
+    "matplotlib>=3.7.5",
+    "numpy>=1.24.4",
+    "plotly>=7.1.0",
+]

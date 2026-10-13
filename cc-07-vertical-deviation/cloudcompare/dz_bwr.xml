@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CloudCompare>
+    <ColorScale version="1">
+        <Properties>
+            <name>dz blue-white-red ±0.05 m</name>
+            <uuid>{7c1e3a52-0d6b-4b8e-9a51-2f4c8e0d0a07}</uuid>
+            <absolute>1</absolute>
+            <minValue>-0.05</minValue>
+            <range>0.1</range>
+        </Properties>
+        <Data>
+            <step r="0" g="0" b="255" pos="0"/>
+            <step r="255" g="255" b="255" pos="0.5"/>
+            <step r="255" g="0" b="0" pos="1"/>
+        </Data>
+    </ColorScale>
+</CloudCompare>
