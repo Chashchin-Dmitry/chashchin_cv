@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Наземные лазерные сканеры</title>
+<style>
+:root {
+  --bg: #fbfaf7;
+  --ink: #141414;
+  --ink2: #4a4945;
+  --muted: #8a8984;
+  --line: #e2e0da;
+  --card: #f2f0eb;
+  --blue: #2a78d6;
+  --orange: #eb6834;
+  --aqua: #1baf7a;
+  --blue-soft: #e6effa;
+}
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); }
+body {
+  font-family: -apple-system, "SF Pro Text", "Helvetica Neue", "PT Sans", sans-serif;
+  color: var(--ink);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  font-feature-settings: "kern", "liga", "tnum";
+}
+.slide {
+  width: 1280px; height: 720px; position: relative; overflow: hidden;
+  padding: 64px 80px 70px; page-break-after: always; break-after: page;
+  background: var(--bg);
+}
+.slide:last-child { page-break-after: auto; break-after: auto; }
+.kicker {
+  font-size: 15px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--blue); font-weight: 600; margin-bottom: 14px;
+}
+h1 { font-size: 46px; line-height: 1.12; font-weight: 700; letter-spacing: -0.015em; }
+h2 { font-size: 38px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 30px; max-width: 1080px; }
+h3 { font-size: 21px; font-weight: 650; margin-bottom: 8px; }
+p, li { font-size: 21px; line-height: 1.42; color: var(--ink2); }
+b, strong { color: var(--ink); font-weight: 650; }
+ul { list-style: none; }
+ul li { position: relative; padding-left: 22px; margin-bottom: 10px; }
+ul li::before { content: ""; position: absolute; left: 0; top: 12px; width: 8px; height: 8px; border-radius: 2px; background: var(--blue); }
+.foot {
+  position: absolute; left: 80px; right: 80px; bottom: 26px;
+  display: flex; justify-content: space-between; font-size: 13px; color: var(--muted);
+  border-top: 1px solid var(--line); padding-top: 10px;
+}
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.card { background: var(--card); border-radius: 14px; padding: 22px 24px; }
+.card p, .card li { font-size: 18px; }
+.mono { font-family: "SF Mono", Menlo, monospace; }
+.formula {
+  font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+  font-size: 25px; color: var(--ink); background: #fff; border: 1px solid var(--line);
+  border-radius: 10px; padding: 12px 18px; display: inline-block; margin: 6px 0;
+}
+.formula i { font-style: italic; }
+.tag { display: inline-block; font-size: 14px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--blue-soft); color: var(--blue); margin-bottom: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 18px; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; padding: 10px 14px; border-bottom: 2px solid var(--ink); }
+td { padding: 11px 14px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; line-height: 1.32; }
+td:first-child { color: var(--ink); font-weight: 600; }
+tr.hl td { background: var(--blue-soft); }
+.note { font-size: 15px; color: var(--muted); line-height: 1.4; }
+.big { font-size: 64px; font-weight: 750; letter-spacing: -0.03em; line-height: 1; color: var(--blue); }
+svg text { font-family: -apple-system, "Helvetica Neue", "PT Sans", sans-serif; }
+.tasks .card { padding: 26px 26px 30px; min-height: 196px; }
+.tasks .card h3 { font-size: 23px; margin-bottom: 10px; }
+.tasks .card p { font-size: 19px; }
+.cases .card p, .cases .card li { font-size: 19px; }
+.cmp td { font-size: 19px; padding: 15px 14px; }
+</style>
+</head>
+<body>
+
+<!-- 1. Титул -->
+<section class="slide" style="padding:0;display:grid;grid-template-columns:1.15fr 1fr">
+  <div style="padding:80px 0 70px 80px;display:flex;flex-direction:column;justify-content:space-between">
+    <div>
+      <div class="kicker">Реферат · тема 7</div>
+      <h1 style="font-size:56px">Наземные лазерные сканеры (TLS)</h1>
+      <p style="font-size:26px;margin-top:20px;max-width:560px">Архитектура, схемы съёмки и&nbsp;типовые задачи применения</p>
+    </div>
+    <div>
+      <p style="font-size:20px;color:var(--ink)"><b>Чащин Дмитрий Владимирович</b>, группа М01-604</p>
+      <p style="font-size:17px">Модели и методы обработки пространственной информации<br>МФТИ, ФРКТ · 2026</p>
+    </div>
+  </div>
+  <div style="background:#10161f;position:relative;overflow:hidden">
+    <svg viewBox="0 0 560 720" width="100%" height="100%">
+      <defs>
+        <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#2a78d6" stop-opacity=".45"/>
+          <stop offset="1" stop-color="#2a78d6" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g id="rays"></g>
+      <circle cx="250" cy="420" r="120" fill="url(#glow)"/>
+      <!-- сканер -->
+      <g transform="translate(250 420)">
+        <line x1="0" y1="40" x2="-60" y2="300" stroke="#5b6573" stroke-width="5"/>
+        <line x1="0" y1="40" x2="60" y2="300" stroke="#5b6573" stroke-width="5"/>
+        <line x1="0" y1="40" x2="0" y2="300" stroke="#5b6573" stroke-width="5"/>
+        <rect x="-34" y="18" width="68" height="22" rx="4" fill="#3a4350"/>
+        <rect x="-40" y="-52" width="80" height="72" rx="10" fill="#e9edf2"/>
+        <rect x="-14" y="-40" width="28" height="44" rx="6" fill="#1d2633"/>
+        <circle cx="0" cy="-18" r="7" fill="#2a78d6"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- 2. Место TLS -->
+<section class="slide">
+  <div class="kicker">01 · Что это</div>
+  <h2>TLS — лидар на штативе: неподвижная станция, миллиметры, сотни метров</h2>
+  <table>
+    <tr><th></th><th>TLS — наземное</th><th>MLS — мобильное</th><th>ALS — воздушное</th></tr>
+    <tr class="hl"><td>Носитель</td><td>штатив, неподвижен во&nbsp;время скана</td><td>автомобиль, рюкзак, тележка</td><td>самолёт, вертолёт, БПЛА</td></tr>
+    <tr><td>Положение сканера</td><td>известно и&nbsp;постоянно</td><td>GNSS + ИНС / SLAM, меняется</td><td>GNSS + ИНС, меняется</td></tr>
+    <tr><td>Дальность</td><td>0,5 – 350 м (до 2+ км у&nbsp;горных)</td><td>до ~100–300 м</td><td>сотни метров – км</td></tr>
+    <tr><td>Точность точки</td><td><b>1–5 мм</b></td><td>1–3 см</td><td>5–15 см</td></tr>
+    <tr><td>Производительность</td><td>единицы гектаров в&nbsp;день</td><td>десятки км дорог в&nbsp;день</td><td>сотни км² в&nbsp;день</td></tr>
+  </table>
+  <p style="margin-top:26px">Главная разница — <b>сканер не двигается во&nbsp;время измерения</b>. Не&nbsp;нужна траектория, поэтому вся ошибка сосредоточена в&nbsp;самом приборе и&nbsp;в&nbsp;сшивке станций.</p>
+  <div class="foot"><span>Наземные лазерные сканеры</span><span>2</span></div>
+</section>
+
+<!-- 3. Что измеряет -->
+<section class="slide">
+  <div class="kicker">02 · Принцип</div>
+  <h2>Каждая точка — это расстояние и&nbsp;два угла</h2>
+  <div class="grid2" style="grid-template-columns:1fr 1.05fr;align-items:center">
+    <svg viewBox="0 0 520 430" width="520" height="430">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a8984"/></marker></defs>
+      <!-- оси -->
+      <line x1="210" y1="290" x2="210" y2="40" stroke="#8a8984" stroke-width="2" marker-end="url(#ar)"/>
+      <line x1="210" y1="290" x2="470" y2="290" stroke="#8a8984" stroke-width="2" marker-end="url(#ar)"/>
+      <line x1="210" y1="290" x2="70" y2="400" stroke="#8a8984" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="218" y="48" font-size="20" fill="#4a4945">Z</text>
+      <text x="458" y="316" font-size="20" fill="#4a4945">Y</text>
+      <text x="56" y="392" font-size="20" fill="#4a4945">X</text>
+      <!-- проекция -->
+      <line x1="210" y1="290" x2="380" y2="350" stroke="#2a78d6" stroke-width="1.5" stroke-dasharray="5 5"/>
+      <line x1="380" y1="350" x2="380" y2="120" stroke="#2a78d6" stroke-width="1.5" stroke-dasharray="5 5"/>
+      <!-- луч -->
+      <line x1="210" y1="290" x2="380" y2="120" stroke="#2a78d6" stroke-width="4"/>
+      <circle cx="380" cy="120" r="9" fill="#eb6834" stroke="#fff" stroke-width="3"/>
+      <text x="395" y="112" font-size="20" fill="#141414" font-weight="600">P (x, y, z)</text>
+      <text x="270" y="190" font-size="24" fill="#2a78d6" font-style="italic" font-weight="600">ρ</text>
+      <!-- углы -->
+      <path d="M150 337 A70 70 0 0 0 275 313" fill="none" stroke="#eb6834" stroke-width="2.5"/>
+      <text x="230" y="358" font-size="22" fill="#eb6834" font-style="italic" font-weight="600">φ</text>
+      <path d="M210 230 A60 60 0 0 1 252 248" fill="none" stroke="#1baf7a" stroke-width="2.5"/>
+      <text x="222" y="222" font-size="22" fill="#1baf7a" font-style="italic" font-weight="600">θ</text>
+      <rect x="196" y="282" width="28" height="18" rx="4" fill="#141414"/>
+    </svg>
+    <div>
+      <ul>
+        <li><b style="color:var(--blue)">ρ</b> — дальность, её даёт лазерный дальномер</li>
+        <li><b style="color:var(--orange)">φ</b> — горизонтальный угол, поворот корпуса вокруг вертикальной оси</li>
+        <li><b style="color:var(--aqua)">θ</b> — вертикальный (зенитный) угол, поворот зеркала</li>
+        <li><b>I</b> — интенсивность отражённого сигнала, иногда ещё RGB с&nbsp;камеры</li>
+      </ul>
+      <div class="formula" style="margin-top:12px;line-height:1.55">
+        <i>x</i> = <i>ρ</i> sin<i>θ</i> cos<i>φ</i><br>
+        <i>y</i> = <i>ρ</i> sin<i>θ</i> sin<i>φ</i><br>
+        <i>z</i> = <i>ρ</i> cos<i>θ</i>
+      </div>
+      <p class="note" style="margin-top:10px">Сырые данные сканера — сферическая «панорама» (строки = θ, столбцы = φ). Облако XYZ получается пересчётом в&nbsp;локальную систему станции.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Наземные лазерные сканеры</span><span>3</span></div>
+</section>
+
+<!-- 4. Архитектура -->
+<section class="slide">
+  <div class="kicker">03 · Архитектура</div>
+  <h2>Устройство: дальномер плюс две оси развёртки</h2>
+  <div style="display:grid;grid-template-columns:520px 1fr;gap:40px;align-items:start">
+    <svg viewBox="0 0 520 520" width="520" height="500">
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2a78d6"/></marker></defs>
+      <!-- штатив -->
+      <line x1="200" y1="420" x2="120" y2="515" stroke="#8a8984" stroke-width="7" stroke-linecap="round"/>
+      <line x1="200" y1="420" x2="280" y2="515" stroke="#8a8984" stroke-width="7" stroke-linecap="round"/>
+      <line x1="200" y1="420" x2="200" y2="515" stroke="#8a8984" stroke-width="7" stroke-linecap="round"/>
+      <rect x="140" y="395" width="120" height="26" rx="5" fill="#b9b7b0"/>
+      <!-- основание: поворот по φ -->
+      <rect x="110" y="340" width="180" height="56" rx="10" fill="#d9d6cf"/>
+      <rect x="180" y="352" width="40" height="32" rx="5" fill="#141414"/>
+      <!-- корпус-вилка -->
+      <rect x="110" y="120" width="44" height="222" rx="10" fill="#e9e6df" stroke="#c9c6bf"/>
+      <rect x="246" y="120" width="44" height="222" rx="10" fill="#e9e6df" stroke="#c9c6bf"/>
+      <rect x="110" y="300" width="180" height="42" rx="8" fill="#e9e6df" stroke="#c9c6bf"/>
+      <!-- дальномер внутри левой стойки -->
+      <rect x="118" y="200" width="28" height="70" rx="5" fill="#2a78d6"/>
+      <!-- зеркало -->
+      <circle cx="200" cy="200" r="38" fill="#f6f5f2" stroke="#c9c6bf"/>
+      <line x1="178" y1="222" x2="222" y2="178" stroke="#141414" stroke-width="6" stroke-linecap="round"/>
+      <!-- луч внутрь и наружу -->
+      <line x1="146" y1="210" x2="198" y2="210" stroke="#eb6834" stroke-width="3"/>
+      <line x1="200" y1="205" x2="200" y2="20" stroke="#eb6834" stroke-width="3"/>
+      <!-- стрелки вращения -->
+      <path d="M200 140 A60 60 0 0 1 258 186" fill="none" stroke="#2a78d6" stroke-width="2.5" marker-end="url(#ar2)"/>
+      <path d="M90 455 Q200 485 310 455" fill="none" stroke="#2a78d6" stroke-width="2.5" marker-end="url(#ar2)"/>
+      <!-- камера -->
+      <circle cx="268" cy="150" r="9" fill="#141414"/>
+      <!-- номера -->
+      <g font-size="17" font-weight="700" fill="#fff">
+        <circle cx="132" cy="285" r="14" fill="#141414"/><text x="127" y="291">1</text>
+        <circle cx="244" cy="226" r="14" fill="#141414"/><text x="239" y="232">2</text>
+        <circle cx="330" cy="368" r="14" fill="#141414"/><text x="325" y="374">3</text>
+        <circle cx="330" cy="318" r="14" fill="#141414"/><text x="325" y="324">4</text>
+        <circle cx="300" cy="135" r="14" fill="#141414"/><text x="295" y="141">5</text>
+        <circle cx="330" cy="408" r="14" fill="#141414"/><text x="325" y="414">6</text>
+      </g>
+      <text x="212" y="40" font-size="16" fill="#eb6834">лазерный луч</text>
+      <text x="262" y="132" font-size="15" fill="#2a78d6" font-style="italic">θ</text>
+      <text x="314" y="466" font-size="15" fill="#2a78d6" font-style="italic">φ</text>
+    </svg>
+    <div>
+      <ol style="list-style:none;margin-top:-6px">
+        <li style="margin-bottom:9px;font-size:18px"><b>1 · Лазерный дальномер</b> — излучатель, приёмник (лавинный фотодиод), схема измерения времени или фазы. Чаще ИК 905 / 1550 нм, класс 1.</li>
+        <li style="margin-bottom:9px;font-size:18px"><b>2 · Вращающееся зеркало</b> — быстрая ось: вертикальный веер, десятки–сотни оборотов в&nbsp;секунду, угол θ.</li>
+        <li style="margin-bottom:9px;font-size:18px"><b>3 · Привод корпуса</b> — медленная ось: за&nbsp;скан корпус делает пол-оборота (зеркало смотрит в&nbsp;обе стороны), угол φ. Поле зрения ~360°&nbsp;×&nbsp;300°.</li>
+        <li style="margin-bottom:9px;font-size:18px"><b>4 · Угловые энкодеры и&nbsp;компенсатор</b> — отсчёт углов (секунды дуги) и&nbsp;двухосевой датчик наклона, который приводит облако к&nbsp;горизонту.</li>
+        <li style="margin-bottom:9px;font-size:18px"><b>5 · Камеры</b> — HDR-панорама для раскраски точек.</li>
+        <li style="font-size:18px"><b>6 · Процессор и&nbsp;датчики</b> — память, GNSS, компас, высотомер, IMU для&nbsp;автосшивки «на&nbsp;лету».</li>
+      </ol>
+    </div>
+  </div>
+  <div class="foot"><span>Наземные лазерные сканеры</span><span>4</span></div>
+</section>
+
+<!-- 5. Дальномеры -->
+<section class="slide">
+  <div class="kicker">04 · Сердце прибора</div>
+  <h2>Три способа измерить расстояние</h2>
+  <div class="grid3">
+    <div class="card">
+      <span class="tag">импульсный · ToF</span>
+      <h3>Время пролёта</h3>
+      <div class="formula" style="font-size:23px"><i>ρ</i> = <i>c</i>·Δ<i>t</i> / 2</div>
+      <ul style="margin-top:14px">
+        <li>сотни метров – километры</li>
+        <li>шум 2–5 мм</li>
+        <li>скорость до ~1 млн т/с</li>
+      </ul>
+      <p class="note" style="margin-top:8px">1 мм дальности = 6,7 пс задержки. Пример: Riegl VZ</p>
+    </div>
+    <div class="card">
+      <span class="tag" style="background:#fde9e0;color:#c4501f">фазовый · phase-shift</span>
+      <h3>Сдвиг фазы модуляции</h3>
+      <div class="formula" style="font-size:23px"><i>ρ</i> = <i>λ</i>/2 · (<i>N</i> + Δ<i>ψ</i>/2π)</div>
+      <ul style="margin-top:14px">
+        <li>до ~100–350 м</li>
+        <li>шум &lt; 1 мм на коротких дальностях</li>
+        <li>до 2 млн т/с</li>
+      </ul>
+      <p class="note" style="margin-top:8px">Неоднозначность <i>N</i> снимают несколькими частотами. Пример: FARO Focus, Z+F</p>
+    </div>
+    <div class="card">
+      <span class="tag" style="background:#ddf4ea;color:#14875e">WFD · гибрид</span>
+      <h3>Оцифровка формы импульса</h3>
+      <p style="font-size:18px;margin-top:6px">Записывается вся форма отражённого импульса, приход определяется по&nbsp;ней.</p>
+      <ul style="margin-top:12px">
+        <li>скорость фазового, дальность импульсного</li>
+        <li>несколько откликов на&nbsp;импульс: листва, сетка, стекло</li>
+      </ul>
+      <p class="note" style="margin-top:8px">Пример: Leica RTC360, P-серия</p>
+    </div>
+  </div>
+  <p style="margin-top:24px">Компромисс один и&nbsp;тот же: <b>дальность ↔ скорость ↔ шум</b>. Подробно ToF и&nbsp;phase-shift — темы 5 и&nbsp;6, здесь важно, что выбор дальномера определяет класс сканера.</p>
+  <div class="foot"><span>Наземные лазерные сканеры</span><span>5</span></div>
+</section>
+
+<!-- 6. Приборы -->
+<section class="slide">
+  <div class="kicker">05 · Рынок</div>
+  <h2>Как это выглядит в&nbsp;паспортах приборов</h2>
+  <table>
+    <tr><th>Сканер</th><th>Дальномер</th><th>Дальность</th><th>Скорость</th><th>Точность</th><th>Ниша</th></tr>
+    <tr><td>Leica RTC360</td><td>WFD</td><td>0,5–130 м</td><td>2 млн т/с</td><td>1,9 мм на 10 м (3D)</td><td>здания, BIM, быстро: ~2 мин на&nbsp;станцию</td></tr>
+    <tr><td>FARO Focus Premium</td><td>фазовый</td><td>до 350 м</td><td>до 2 млн т/с</td><td>±1 мм (дальность)</td><td>интерьеры, промышленность</td></tr>
+    <tr><td>Z+F Imager 5016</td><td>фазовый</td><td>до 365 м</td><td>~1 млн т/с</td><td>~1 мм</td><td>промышленные установки, туннели</td></tr>
+    <tr><td>Riegl VZ-400i</td><td>импульсный + WFD</td><td>до 800 м</td><td>до 500 тыс. т/с</td><td>5 мм, СКО 3 мм</td><td>карьеры, склоны, лес, открытая местность</td></tr>
+    <tr><td>Leica BLK360 G2</td><td>WFD</td><td>до 45 м</td><td>680 тыс. т/с</td><td>~4 мм на 10 м</td><td>компактный, ~20 с на&nbsp;станцию</td></tr>
+  </table>
+  <p class="note" style="margin-top:18px">Значения — паспортные, округлены; точность у&nbsp;производителей задаётся по-разному (шум дальности, 3D-точность, СКО), поэтому сравнивать строки напрямую нельзя.</p>
+  <p style="margin-top:14px">Видна развилка: <b>«дальнобойные» импульсные</b> для открытой местности и&nbsp;<b>«быстрые» фазовые/WFD</b> для помещений и&nbsp;сооружений.</p>
+  <div class="foot"><span>Наземные лазерные сканеры</span><span>6</span></div>
+</section>
+
+<!-- 7. Разрешение -->
+<section class="slide">
+  <div class="kicker">06 · Разрешение</div>
+  <h2>Плотность падает с&nbsp;дальностью линейно</h2>
+  <div style="display:grid;grid-template-columns:600px 1fr;gap:44px;align-items:center">
+    <div>
+      <img src="figures/spacing.svg" width="600" alt="Шаг между точками растёт линейно с дальностью">
+      <p class="note">Шаг между соседними точками при трёх угловых шагах сканирования. Пунктир — 10 м, на которых производители указывают разрешение.</p>
+    </div>
+    <div>
+      <div class="formula"><i>s</i> = <i>ρ</i> · Δ<i>α</i> / cos <i>β</i></div>
+      <p style="margin:10px 0 18px">Δ<i>α</i> — угловой шаг, <i>β</i> — угол падения луча на&nbsp;поверхность. Пол вдали снимается «вскользь», и&nbsp;точки на&nbsp;нём растягиваются.</p>
+      <div class="formula"><i>d</i> ≈ <i>d</i><sub>0</sub> + <i>ρ</i> · <i>γ</i></div>
+      <p style="margin-top:10px">Пятно луча тоже растёт (<i>γ</i> — расходимость, ~0,2–0,3 мрад). Если пятно больше шага, лишние точки не&nbsp;дают деталей — <b>реальное разрешение задаёт большее из&nbsp;двух</b>.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Наземные лазерные сканеры</span><span>7</span></div>
+</section>
+
+<!-- 8. Погрешности -->
+<section class="slide">
+  <div class="kicker">07 · Погрешности</div>
+  <h2>Откуда берутся ошибки в&nbsp;облаке</h2>
+  <div class="grid2" style="gap:22px">
+    <div class="card">
+      <h3>Инструментальные</h3>
+      <p>Смещение нуля дальномера, коллимационная ошибка, неперпендикулярность осей, эксцентриситет зеркала. Убираются калибровкой; у&nbsp;современных — самокалибровка перед сканом.</p>
+    </div>
+    <div class="card">
+      <h3>Свойства поверхности</h3>
+      <p>Тёмное и&nbsp;мокрое — слабый сигнал и&nbsp;шум; зеркала и&nbsp;стекло — ложные точки «за&nbsp;стеной»; на&nbsp;краях пятно делится между двумя поверхностями — <b>смешанные точки</b> (mixed pixels).</p>
+    </div>
+    <div class="card">
+      <h3>Геометрия съёмки</h3>
+      <p>Большой угол падения и&nbsp;дальность — шум и&nbsp;разрежение. Сюда же тени: то, что не&nbsp;видно со&nbsp;станции, в&nbsp;облако не&nbsp;попадает.</p>
+    </div>
+    <div class="card">
+      <h3>Внешние и&nbsp;методические</h3>
+      <p>Температура и&nbsp;давление меняют скорость света в&nbsp;воздухе (поправка ~1 мм/км на&nbsp;1&nbsp;°C), вибрация штатива, люди в&nbsp;кадре. И&nbsp;главная — <b>ошибка сшивки</b> станций.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Наземные лазерные сканеры</span><span>8</span></div>
+</section>
+
+<!-- 9. Тени: симуляция -->
+<section class="slide">
+  <div class="kicker">08 · Схемы съёмки</div>
+  <h2>Почему одной станции не&nbsp;хватает</h2>
+  <img src="figures/stations.svg" width="1040" alt="Симуляция: одна станция снимает 49% поверхностей, три станции — 84%" style="display:block;margin:-6px 0 0 -10px">
+  <p style="margin-top:2px;font-size:19px">Моя симуляция в&nbsp;разрезе: цех 30&nbsp;×&nbsp;20&nbsp;м, колонны и&nbsp;оборудование. Луч доходит только до&nbsp;первой поверхности, за&nbsp;ней — <b>тень</b> (серое). Учтён и&nbsp;предельный угол падения 75°. Вторая станция даёт 72%, третья — 84%: каждая следующая добавляет меньше.</p>
+  <div class="foot"><span>Наземные лазерные сканеры · код: src/simulate.py</span><span>9</span></div>
+</section>
+
+<!-- 10. Схемы -->
+<section class="slide">
+  <div class="kicker">09 · Схемы съёмки</div>
+  <h2>Три типовые схемы расстановки станций</h2>
+  <div class="grid3">
+    <div class="card">
+      <svg viewBox="0 0 300 150" width="100%" height="140">
+        <rect x="10" y="10" width="280" height="130" rx="6" fill="none" stroke="#8a8984" stroke-width="2"/>
+        <rect x="110" y="55" width="80" height="40" fill="#d9d6cf"/>
+        <g fill="#2a78d6"><circle cx="55" cy="40" r="8"/><circle cx="150" cy="30" r="8"/><circle cx="245" cy="40" r="8"/><circle cx="55" cy="115" r="8"/><circle cx="150" cy="120" r="8"/><circle cx="245" cy="115" r="8"/></g>
+        <g fill="#eb6834"><rect x="96" y="20" width="10" height="10"/><rect x="200" y="122" width="10" height="10"/><rect x="20" y="75" width="10" height="10"/><rect x="270" y="72" width="10" height="10"/></g>
+      </svg>
+      <h3 style="margin-top:10px">Свободные станции + марки</h3>
+      <p>Сканер ставится где удобно. Между станциями — общие марки (сферы, шахматные): ≥&nbsp;3 видимых с&nbsp;двух соседних станций.</p>
+    </div>
+    <div class="card">
+      <svg viewBox="0 0 300 150" width="100%" height="140">
+        <polyline points="30,120 110,40 200,110 275,35" fill="none" stroke="#8a8984" stroke-width="2" stroke-dasharray="6 5"/>
+        <g fill="#2a78d6"><circle cx="110" cy="40" r="8"/><circle cx="200" cy="110" r="8"/></g>
+        <g fill="#141414"><path d="M30 108 L40 128 L20 128z"/><path d="M275 23 L285 43 L265 43z"/></g>
+        <text x="16" y="146" font-size="13" fill="#4a4945">пункт сети</text>
+        <text x="216" y="20" font-size="13" fill="#4a4945">пункт сети</text>
+      </svg>
+      <h3 style="margin-top:10px">Ход по известным точкам</h3>
+      <p>Как у&nbsp;тахеометра: станция над пунктом с&nbsp;координатами, ориентирование на&nbsp;заднюю точку. Облако сразу в&nbsp;государственной или&nbsp;местной системе.</p>
+    </div>
+    <div class="card">
+      <svg viewBox="0 0 300 150" width="100%" height="140">
+        <rect x="10" y="10" width="280" height="130" rx="6" fill="none" stroke="#8a8984" stroke-width="2"/>
+        <g fill="#2a78d6" fill-opacity=".14"><circle cx="70" cy="75" r="62"/><circle cx="150" cy="75" r="62"/><circle cx="230" cy="75" r="62"/></g>
+        <g fill="#2a78d6"><circle cx="70" cy="75" r="8"/><circle cx="150" cy="75" r="8"/><circle cx="230" cy="75" r="8"/></g>
+      </svg>
+      <h3 style="margin-top:10px">Без марок, с&nbsp;перекрытием</h3>
+      <p>Частые станции с&nbsp;перекрытием облаков 30–50%, сшивка по&nbsp;самой геометрии (cloud-to-cloud). Быстрее в&nbsp;поле, но&nbsp;нужна выразительная геометрия.</p>
+    </div>
+  </div>
+  <p style="margin-top:22px"><b>Правила планирования:</b> сначала обход и&nbsp;эскиз станций; шаг станций в&nbsp;помещении 8–15 м; каждый важный элемент — минимум с&nbsp;двух станций; ход по&nbsp;возможности замыкать, чтобы проконтролировать накопление ошибки.</p>
+  <div class="foot"><span>Наземные лазерные сканеры</span><span>10</span></div>
+</section>
+
+<!-- 11. Регистрация -->
+<section class="slide">
+  <div class="kicker">10 · Регистрация</div>
+  <h2>Сшивка: найти поворот и&nbsp;сдвиг каждой станции</h2>
+  <div class="grid2" style="grid-template-columns:1.05fr 1fr;gap:44px">
+    <div>
+      <p>У&nbsp;каждой станции своя система координат. Нужно преобразование, которое переводит её облако в&nbsp;общую:</p>
+      <div class="formula"><b>q</b> = <b>R</b>·<b>p</b> + <b>t</b>, &nbsp; 6 параметров</div>
+      <p style="margin-top:4px">Компенсатор уже выровнял по&nbsp;горизонту, поэтому часто ищут <b>только 4</b>: поворот вокруг вертикали и&nbsp;сдвиг.</p>
+      <div class="formula" style="margin-top:14px;font-size:23px">min<sub><b>R</b>,<b>t</b></sub> Σ ‖<b>R</b><b>p</b><sub><i>i</i></sub> + <b>t</b> − <b>q</b><sub><i>i</i></sub>‖²</div>
+      <p class="note">По марке пары <i>p<sub>i</sub>, q<sub>i</sub></i> известны — решение в&nbsp;один шаг (SVD, метод Кабша). В&nbsp;ICP пары — ближайшие точки, и&nbsp;шаг повторяют до&nbsp;сходимости.</p>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:14px"><h3>По маркам</h3><p>Сферы, плоские шахматные марки. Точно и&nbsp;проверяемо, но&nbsp;марки надо расставить и&nbsp;не&nbsp;сдвинуть.</p></div>
+      <div class="card" style="margin-bottom:14px"><h3>Облако к&nbsp;облаку — ICP</h3><p>Без марок, нужно хорошее начальное приближение (IMU, VIS у&nbsp;Leica) и&nbsp;перекрытие.</p></div>
+      <div class="card"><h3>Контроль</h3><p>Невязки на&nbsp;марках и&nbsp;в&nbsp;перекрытиях: для работ по&nbsp;зданиям ориентир — единицы миллиметров.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Наземные лазерные сканеры</span><span>11</span></div>
+</section>
+
+<!-- 12. Конвейер -->
+<section class="slide">
+  <div class="kicker">11 · От станций к&nbsp;результату</div>
+  <h2>Конвейер обработки</h2>
+  <svg viewBox="0 0 1120 170" width="1120" height="170">
+    <g font-size="17" text-anchor="middle">
+      <g>
+        <rect x="0" y="20" width="150" height="80" rx="12" fill="#2a78d6"/>
+        <text x="75" y="56" fill="#fff" font-weight="650">Съёмка</text><text x="75" y="80" fill="#e6effa" font-size="14">станции, марки</text>
+      </g>
+      <g>
+        <rect x="190" y="20" width="150" height="80" rx="12" fill="#2a78d6"/>
+        <text x="265" y="56" fill="#fff" font-weight="650">Регистрация</text><text x="265" y="80" fill="#e6effa" font-size="14">марки / ICP</text>
+      </g>
+      <g>
+        <rect x="380" y="20" width="150" height="80" rx="12" fill="#2a78d6"/>
+        <text x="455" y="56" fill="#fff" font-weight="650">Привязка</text><text x="455" y="80" fill="#e6effa" font-size="14">к системе координат</text>
+      </g>
+      <g>
+        <rect x="570" y="20" width="150" height="80" rx="12" fill="#f2f0eb" stroke="#c9c6bf"/>
+        <text x="645" y="56" fill="#141414" font-weight="650">Очистка</text><text x="645" y="80" fill="#4a4945" font-size="14">шум, люди, отражения</text>
+      </g>
+      <g>
+        <rect x="760" y="20" width="150" height="80" rx="12" fill="#f2f0eb" stroke="#c9c6bf"/>
+        <text x="835" y="56" fill="#141414" font-weight="650">Прореживание</text><text x="835" y="80" fill="#4a4945" font-size="14">воксели, октодерево</text>
+      </g>
+      <g>
+        <rect x="950" y="20" width="170" height="80" rx="12" fill="#eb6834"/>
+        <text x="1035" y="56" fill="#fff" font-weight="650">Продукт</text><text x="1035" y="80" fill="#fde9e0" font-size="14">модель, сечения, отчёт</text>
+      </g>
+      <g stroke="#8a8984" stroke-width="2.5"><line x1="152" y1="60" x2="186" y2="60"/><line x1="342" y1="60" x2="376" y2="60"/><line x1="532" y1="60" x2="566" y2="60"/><line x1="722" y1="60" x2="756" y2="60"/><line x1="912" y1="60" x2="946" y2="60"/></g>
+      <text x="265" y="140" fill="#2a78d6" font-size="15">в поле и в офисе</text>
+      <text x="740" y="140" fill="#4a4945" font-size="15">в офисе: CloudCompare, Cyclone, FARO SCENE, RiSCAN PRO</text>
+    </g>
+  </svg>
+  <div class="grid2" style="margin-top:14px;gap:36px">
+    <div>
+      <h3>Что получают на выходе</h3>
+      <ul>
+        <li>BIM- и&nbsp;CAD-модели, планы, разрезы, фасады</li>
+        <li>сетки (mesh) и&nbsp;текстурированные модели</li>
+        <li>карты отклонений «облако ↔ проект» или «эпоха 1 ↔ эпоха 2»</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Форматы</h3>
+      <ul>
+        <li><b>E57</b> — обмен со&nbsp;структурой станций и&nbsp;панорамами</li>
+        <li><b>LAS/LAZ</b> — облако с&nbsp;классами, для ГИС</li>
+        <li>родные: .fls (FARO), .zfs (Z+F), .rdb (Riegl), .rcp (Autodesk)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Наземные лазерные сканеры</span><span>12</span></div>
+</section>
+
+<!-- 13. Задачи -->
+<section class="slide">
+  <div class="kicker">12 · Применение</div>
+  <h2>Типовые задачи: где нужны миллиметры и&nbsp;полнота</h2>
+  <div class="grid3 tasks" style="gap:18px">
+    <div class="card"><h3>Строительство и&nbsp;BIM</h3><p>Обмеры as-built, Scan-to-BIM, контроль монтажа по&nbsp;проекту, приёмка плоскостности полов и&nbsp;стен.</p></div>
+    <div class="card"><h3>Промышленность</h3><p>Модели цехов и&nbsp;трубопроводов для реконструкции, калибровка резервуаров, проверка коллизий перед монтажом.</p></div>
+    <div class="card"><h3>Мониторинг деформаций</h3><p>Плотины, мосты, оползни, осадки зданий: повторные съёмки и&nbsp;сравнение эпох.</p></div>
+    <div class="card"><h3>Горное дело и&nbsp;тоннели</h3><p>Объёмы складов и&nbsp;выемки, борта карьеров, профили тоннелей, переборы и&nbsp;недоборы.</p></div>
+    <div class="card"><h3>Культурное наследие</h3><p>Обмерные чертежи, цифровые копии памятников, основа для реставрации.</p></div>
+    <div class="card"><h3>Криминалистика, лес</h3><p>Фиксация места ДТП и&nbsp;преступления; в&nbsp;лесу — диаметр ствола, высота, объём дерева.</p></div>
+  </div>
+  <div class="foot"><span>Наземные лазерные сканеры</span><span>13</span></div>
+</section>
+
+<!-- 14. Два кейса -->
+<section class="slide">
+  <div class="kicker">13 · Два примера</div>
+  <h2>Скан как «страховка» и&nbsp;скан как измерение во&nbsp;времени</h2>
+  <div class="grid2 cases" style="gap:40px">
+    <div class="card" style="padding:28px">
+      <span class="tag">Нотр-Дам-де-Пари</span>
+      <h3 style="font-size:24px">Скан 2010 года помог после пожара 2019</h3>
+      <p style="margin-top:8px">Историк архитектуры Эндрю Таллон снял собор наземным сканером Leica с&nbsp;~50 станций — больше миллиарда точек с&nbsp;точностью до&nbsp;миллиметров. После пожара эти данные стали одним из&nbsp;главных источников о&nbsp;геометрии утраченных конструкций.</p>
+      <p class="note" style="margin-top:10px">Мораль: облако, снятое «на&nbsp;всякий случай», бывает единственной точной копией объекта.</p>
+    </div>
+    <div class="card" style="padding:28px">
+      <span class="tag" style="background:#fde9e0;color:#c4501f">Мониторинг</span>
+      <h3 style="font-size:24px">Сравнение эпох: C2C и&nbsp;M3C2</h3>
+      <p style="margin-top:8px">Объект снимают повторно с&nbsp;тех же станций, облака сшивают по&nbsp;неподвижным маркам вне зоны деформации и&nbsp;считают расстояния между ними.</p>
+      <ul style="margin-top:8px">
+        <li><b>C2C</b> — до ближайшей точки, просто, но&nbsp;чувствительно к&nbsp;шуму</li>
+        <li><b>M3C2</b> — вдоль нормали с&nbsp;усреднением и&nbsp;порогом значимости (level of detection)</li>
+      </ul>
+      <p class="note" style="margin-top:8px">Оба есть в&nbsp;CloudCompare — инструменте нашего курса.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Наземные лазерные сканеры</span><span>14</span></div>
+</section>
+
+<!-- 15. Сравнение -->
+<section class="slide">
+  <div class="kicker">14 · Выбор метода</div>
+  <h2>Когда брать TLS, а&nbsp;когда — что-то другое</h2>
+  <table class="cmp">
+    <tr><th>Метод</th><th>Точность</th><th>Скорость в&nbsp;поле</th><th>Плюс</th><th>Минус</th></tr>
+    <tr class="hl"><td>TLS</td><td>1–5 мм</td><td>средняя</td><td>точно, плотно, проверяемо</td><td>станции и&nbsp;тени, тяжёлые данные</td></tr>
+    <tr><td>Ручной SLAM-сканер</td><td>1–3 см</td><td>высокая</td><td>прошёл по&nbsp;объекту — получил облако</td><td>дрейф траектории на&nbsp;длинных ходах</td></tr>
+    <tr><td>Фотограмметрия</td><td>мм – см</td><td>высокая</td><td>дёшево, сразу текстура</td><td>нужна текстура, свет, масштаб</td></tr>
+    <tr><td>Тахеометр</td><td>1–2 мм</td><td>низкая</td><td>самая точная отдельная точка</td><td>точки, а&nbsp;не&nbsp;поверхность</td></tr>
+  </table>
+  <p style="margin-top:24px"><b>Тренд:</b> методы смешиваются. TLS даёт каркас высокой точности, SLAM-сканер дозаполняет тени, а&nbsp;приборы сами предварительно сшивают станции по&nbsp;IMU и&nbsp;камерам ещё в&nbsp;поле.</p>
+  <div class="foot"><span>Наземные лазерные сканеры</span><span>15</span></div>
+</section>
+
+<!-- 16. Выводы -->
+<section class="slide">
+  <div class="kicker">Итог</div>
+  <h2>Главное в&nbsp;одном слайде</h2>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:26px 48px;margin-top:10px">
+    <div><div class="big">ρ, φ, θ</div><p style="margin-top:10px">TLS — дальномер и&nbsp;две оси развёртки на&nbsp;неподвижном штативе. Отсюда миллиметровая точность.</p></div>
+    <div><div class="big">s = ρΔα</div><p style="margin-top:10px">Плотность и&nbsp;точность падают с&nbsp;дальностью и&nbsp;углом падения — это закладывают в&nbsp;план съёмки.</p></div>
+    <div><div class="big">49 → 84%</div><p style="margin-top:10px">Тени убирают только дополнительные станции, а&nbsp;точность всего облака часто определяет сшивка.</p></div>
+    <div><div class="big">BIM, мониторинг</div><p style="margin-top:10px">Типовые задачи там, где нужна полная и&nbsp;точная геометрия: здания, промышленность, деформации, наследие.</p></div>
+  </div>
+  <div class="foot"><span>Наземные лазерные сканеры</span><span>16</span></div>
+</section>
+
+<!-- 17. Источники -->
+<section class="slide">
+  <div class="kicker">Источники</div>
+  <h2>Литература и&nbsp;данные</h2>
+  <ol style="padding-left:22px">
+    <li style="font-size:17px;margin-bottom:9px">Vosselman G., Maas H.-G. (eds.) <i>Airborne and Terrestrial Laser Scanning.</i> Whittles Publishing, 2010.</li>
+    <li style="font-size:17px;margin-bottom:9px">Lichti D. D. Error modelling, calibration and analysis of an AM–CW terrestrial laser scanner system. <i>ISPRS J. Photogramm. Remote Sens.</i>, 2007, 61(5).</li>
+    <li style="font-size:17px;margin-bottom:9px">Soudarissanane S. et al. Scanning geometry: influencing factor on the quality of terrestrial laser scanning points. <i>ISPRS J.</i>, 2011, 66(4).</li>
+    <li style="font-size:17px;margin-bottom:9px">Besl P., McKay N. A method for registration of 3-D shapes (ICP). <i>IEEE TPAMI</i>, 1992, 14(2).</li>
+    <li style="font-size:17px;margin-bottom:9px">Lague D., Brodu N., Leroux J. Accurate 3D comparison of complex topography with terrestrial laser scanner (M3C2). <i>ISPRS J.</i>, 2013, 82.</li>
+    <li style="font-size:17px;margin-bottom:9px">Середович В. А. и др. <i>Наземное лазерное сканирование.</i> Новосибирск: СГГА, 2009.</li>
+    <li style="font-size:17px;margin-bottom:9px">Паспорта приборов: Leica RTC360 и BLK360 G2, FARO Focus Premium, Z+F Imager 5016, Riegl VZ-400i.</li>
+    <li style="font-size:17px;margin-bottom:9px">CloudCompare — документация, плагин M3C2. cloudcompare.org</li>
+  </ol>
+  <p class="note" style="margin-top:12px">Симуляция станций: <span class="mono">github.com/Chashchin-Dmitry/chashchin_cv</span>, папка <span class="mono">referat-07-tls</span>.</p>
+  <div class="foot"><span>Наземные лазерные сканеры</span><span>17</span></div>
+</section>
+
+<script>
+(function(){
+  const g=document.getElementById('rays'),ns='http://www.w3.org/2000/svg';
+  const ox=250,oy=402;let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<220;i++){
+    const a=-Math.PI*0.98+i*(Math.PI*0.96/219);
+    const d=230+ (Math.sin(i*0.21)*60) + r()*30;
+    const x=ox+Math.cos(a)*d*1.35,y=oy+Math.sin(a)*d*1.35;
+    if(i%3===0){const l=document.createElementNS(ns,'line');
+      l.setAttribute('x1',ox);l.setAttribute('y1',oy);l.setAttribute('x2',x);l.setAttribute('y2',y);
+      l.setAttribute('stroke','#2a78d6');l.setAttribute('stroke-opacity','.18');l.setAttribute('stroke-width','1');g.appendChild(l);}
+    for(let k=0;k<3;k++){const c=document.createElementNS(ns,'circle');
+      c.setAttribute('cx',x+(r()-.5)*8);c.setAttribute('cy',y+(r()-.5)*8);c.setAttribute('r',1.6+r()*1.4);
+      c.setAttribute('fill',k===0?'#eb6834':'#9cc3f0');c.setAttribute('fill-opacity',.55+r()*.4);g.appendChild(c);}
+  }
+})();
+</script>
+</body>
+</html>
