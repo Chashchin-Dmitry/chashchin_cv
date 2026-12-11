@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+data/raw/
+data/*.zip
+data/*.tar
+data/hf_cache/
+data/h5_files/**
+!data/h5_files/main_split_nobg/
+!data/h5_files/main_split_nobg/*.h5
+smoke_test_out/
+TALK_NOTES*

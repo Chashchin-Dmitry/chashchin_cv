@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Вариант 7 · Повороты объектов в DGCNN (ScanObjectNN)</title>
+<style>
+:root {
+  --bg: #fbfaf7;
+  --ink: #141414;
+  --ink2: #4a4945;
+  --muted: #82807a;
+  --line: #e2e0da;
+  --card: #f2f0eb;
+  --teal: #0f6e78;
+  --teal-soft: #e4f1f2;
+  --blue: #2266b8;
+  --blue-soft: #e6effa;
+  --orange: #d95f2a;
+  --orange-soft: #fbece5;
+  --green: #198754;
+}
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); }
+body {
+  font-family: -apple-system, "SF Pro Text", "Helvetica Neue", "PT Sans", sans-serif;
+  color: var(--ink);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  font-feature-settings: "kern", "liga", "tnum";
+}
+.slide {
+  width: 1280px; height: 720px; position: relative; overflow: hidden;
+  padding: 50px 72px 62px; page-break-after: always; break-after: page;
+  background: var(--bg);
+}
+.slide:last-child { page-break-after: auto; break-after: auto; }
+.kicker {
+  font-size: 13px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--teal); font-weight: 700; margin-bottom: 10px;
+}
+h1 { font-size: 46px; line-height: 1.12; font-weight: 750; letter-spacing: -0.018em; }
+h2 { font-size: 32px; line-height: 1.16; font-weight: 730; letter-spacing: -0.012em; margin-bottom: 20px; max-width: 1120px; }
+h3 { font-size: 18px; font-weight: 680; margin-bottom: 8px; color: var(--ink); }
+p, li { font-size: 17px; line-height: 1.4; color: var(--ink2); }
+b, strong { color: var(--ink); font-weight: 650; }
+ul { list-style: none; }
+ul li { position: relative; padding-left: 18px; margin-bottom: 8px; }
+ul li::before { content: ""; position: absolute; left: 0; top: 9px; width: 7px; height: 7px; border-radius: 2px; background: var(--teal); }
+.foot {
+  position: absolute; left: 72px; right: 72px; bottom: 22px;
+  display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);
+  border-top: 1px solid var(--line); padding-top: 8px;
+}
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.card { background: var(--card); border-radius: 12px; padding: 18px 20px; border: 1px solid var(--line); }
+.card.white { background: #fff; }
+.card.teal { background: var(--teal-soft); border-color: #c4e0e3; }
+.card.orange { background: var(--orange-soft); border-color: #f3cfc0; }
+.card.blue { background: var(--blue-soft); border-color: #c8dcf5; }
+.card p, .card li { font-size: 15.5px; line-height: 1.38; }
+.mono { font-family: "SF Mono", Menlo, monospace; font-size: 0.92em; }
+.tag {
+  display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; padding: 3px 10px; border-radius: 99px;
+  background: var(--teal-soft); color: var(--teal); margin-bottom: 8px;
+}
+.tag.orange { background: var(--orange-soft); color: var(--orange); }
+.tag.blue { background: var(--blue-soft); color: var(--blue); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th {
+  text-align: left; font-weight: 700; color: var(--muted); font-size: 12px;
+  letter-spacing: .06em; text-transform: uppercase; padding: 7px 10px;
+  border-bottom: 2px solid var(--ink);
+}
+td { padding: 7px 10px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; line-height: 1.3; }
+td:first-child { color: var(--ink); font-weight: 600; }
+tr.hl td { background: var(--orange-soft); color: var(--ink); font-weight: 600; }
+tr.hl-teal td { background: var(--teal-soft); color: var(--ink); font-weight: 600; }
+.note { font-size: 13.5px; color: var(--muted); line-height: 1.38; }
+.kpi { font-size: 40px; font-weight: 780; letter-spacing: -0.025em; line-height: 1.05; margin: 4px 0 6px; }
+.kpi.teal { color: var(--teal); }
+.kpi.orange { color: var(--orange); }
+.kpi.blue { color: var(--blue); }
+.img-box {
+  background: #fff; border: 1px solid var(--line); border-radius: 10px;
+  padding: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.img-box img { display: block; max-width: 100%; height: auto; object-fit: contain; }
+.formula {
+  font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+  font-size: 18px; color: var(--ink); background: #fff; border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 14px; display: inline-block; margin: 6px 0;
+}
+svg text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", "PT Sans", sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: Title -->
+<section class="slide" style="display:flex;flex-direction:column;justify-content:space-between;padding-top:68px">
+  <div>
+    <div class="kicker">Практическая работа · Направление 1 · Вариант 7</div>
+    <h1 style="max-width:1060px">Повороты трёхмерных объектов в&nbsp;нейронной сети DGCNN на&nbsp;датасете ScanObjectNN</h1>
+    <p style="font-size:21px;margin-top:20px;max-width:960px;color:var(--ink2)">
+      От постановки задачи и реальных сканов на&nbsp;<b>RTX 5080</b> — к обнаружению скрытого произвольного курса в&nbsp;ScanObjectNN, количественной оценке обвала на&nbsp;90° и&nbsp;его устранению аугментацией.
+    </p>
+  </div>
+
+  <div class="grid3" style="margin-top:12px">
+    <div class="card">
+      <div class="tag">Дано по варианту</div>
+      <p><b>DGCNN</b> (k = 20), <b>ScanObjectNN</b> (1024 точки, 15 классов), повороты теста <b>0°, 30°, 60°, 90°, 180°</b>.</p>
+    </div>
+    <div class="card">
+      <div class="tag blue">Эксперимент</div>
+      <p><b>2 режима × 3 сида</b> (42, 123, 2026) по 150 эпох на&nbsp;<b>RTX 5080</b>; тест полностью изолирован от подбора.</p>
+    </div>
+    <div class="card teal">
+      <div class="tag">Главный итог</div>
+      <p>Без аугментации точность падает на <b>−35.3 п.п.</b> к 90°; поворот вокруг Y делает модель ровной (<b>разброс 1.03 п.п.</b>).</p>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:flex-end">
+    <div>
+      <p style="font-size:15px;color:var(--muted)">Репозиторий: <span class="mono">Chashchin-Dmitry/chashchin_cv/pc-07-dgcnn-rotation</span></p>
+    </div>
+    <div style="text-align:right">
+      <p style="font-size:19px;color:var(--ink)"><b>Чащин Дмитрий Владимирович</b>, группа М01-604</p>
+      <p style="font-size:15.5px;color:var(--ink2)">Модели и методы обработки пространственной информации · ЦИТиС, ФРКТ МФТИ · 2026</p>
+    </div>
+  </div>
+  <div class="foot"><span>Вариант 7 · DGCNN на ScanObjectNN</span><span>1 / 12</span></div>
+</section>
+
+<!-- SLIDE 2: Inputs & Causal Chain & RTX 5080 -->
+<section class="slide">
+  <div class="kicker">01 · Вводные, железо и архитектура эксперимента</div>
+  <h2>Что дано на входе, почему выбраны такие решения и на чём считали</h2>
+
+  <!-- Inline SVG causal pipeline -->
+  <svg viewBox="0 0 1136 96" width="1136" height="96" style="margin-bottom:18px;display:block">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f6e78"/>
+      </marker>
+    </defs>
+    <rect x="2" y="10" width="200" height="72" rx="10" fill="#f2f0eb" stroke="#d5d2ca"/>
+    <text x="102" y="37" text-anchor="middle" font-size="14" font-weight="700" fill="#141414">1. Сплит OBJ_ONLY</text>
+    <text x="102" y="58" text-anchor="middle" font-size="12.5" fill="#4a4945">2309 train / 581 test</text>
+    <text x="102" y="74" text-anchor="middle" font-size="11.5" fill="#82807a">без вращения в файле</text>
+
+    <line x1="204" y1="46" x2="230" y2="46" stroke="#0f6e78" stroke-width="2" marker-end="url(#arr)"/>
+
+    <rect x="234" y="10" width="206" height="72" rx="10" fill="#e4f1f2" stroke="#b5d6d9"/>
+    <text x="337" y="37" text-anchor="middle" font-size="14" font-weight="700" fill="#0f6e78">2. Фиксация системы</text>
+    <text x="337" y="58" text-anchor="middle" font-size="12.5" fill="#141414">ось Y + canonicalize_yaw</text>
+    <text x="337" y="74" text-anchor="middle" font-size="11.5" fill="#4a4945">единый курс +X на 0°</text>
+
+    <line x1="442" y1="46" x2="468" y2="46" stroke="#0f6e78" stroke-width="2" marker-end="url(#arr)"/>
+
+    <rect x="472" y="10" width="206" height="72" rx="10" fill="#f2f0eb" stroke="#d5d2ca"/>
+    <text x="575" y="37" text-anchor="middle" font-size="14" font-weight="700" fill="#141414">3. Разбиение без утечки</text>
+    <text x="575" y="58" text-anchor="middle" font-size="12.5" fill="#4a4945">1962 train_sub / 347 val</text>
+    <text x="575" y="74" text-anchor="middle" font-size="11.5" fill="#82807a">чекпоинт строго по val OA</text>
+
+    <line x1="680" y1="46" x2="706" y2="46" stroke="#0f6e78" stroke-width="2" marker-end="url(#arr)"/>
+
+    <rect x="710" y="10" width="206" height="72" rx="10" fill="#e6effa" stroke="#bdd3f0"/>
+    <text x="813" y="37" text-anchor="middle" font-size="14" font-weight="700" fill="#2266b8">4. RTX 5080 (6 прогонов)</text>
+    <text x="813" y="58" text-anchor="middle" font-size="12.5" fill="#141414">no_rot_aug vs with_rot_aug</text>
+    <text x="813" y="74" text-anchor="middle" font-size="11.5" fill="#4a4945">3 сида × 150 эпох</text>
+
+    <line x1="918" y1="46" x2="944" y2="46" stroke="#0f6e78" stroke-width="2" marker-end="url(#arr)"/>
+
+    <rect x="948" y="10" width="186" height="72" rx="10" fill="#fbece5" stroke="#edc3b1"/>
+    <text x="1041" y="37" text-anchor="middle" font-size="14" font-weight="700" fill="#d95f2a">5. Тест 5 углами</text>
+    <text x="1041" y="58" text-anchor="middle" font-size="12.5" fill="#141414">0°, 30°, 60°, 90°, 180°</text>
+    <text x="1041" y="74" text-anchor="middle" font-size="11.5" fill="#4a4945">OA, mAcc, Macro F1</text>
+  </svg>
+
+  <div class="grid3">
+    <div class="card">
+      <h3>Почему <span class="mono">OBJ_ONLY</span>, а не <span class="mono">PB_T50_RS</span></h3>
+      <ul>
+        <li>В <span class="mono">PB_T50_RS</span> уже «вшиты» случайные повороты в train и test — там нет канонического 0°.</li>
+        <li>В <span class="mono">OBJ_ONLY</span> — реальные 3D-сканы из ScanNet/SceneNN без фонового мусора и без искусственного вращения.</li>
+        <li>Каждый объект исходно имеет 2048 точек; на вход DGCNN отбираются ровно <b>1024 точки</b>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Почему 2 режима × 3 сида</h3>
+      <ul>
+        <li><b><span class="mono">no_rot_aug</span>:</b> масштаб 0.85–1.15, сдвиг ±0.1, шум σ=0.01 — измеряем чистую уязвимость DGCNN к повороту.</li>
+        <li><b><span class="mono">with_rot_aug</span>:</b> то же + случайный поворот [0°, 360°) вокруг вертикали — контрольный способ лечения.</li>
+        <li>Сиды <b>42, 123, 2026</b> дают честные <span class="mono">mean ± std</span> (требование раздела 4).</li>
+      </ul>
+    </div>
+    <div class="card blue">
+      <h3>Вычислительная платформа</h3>
+      <ul>
+        <li><b>GPU:</b> NVIDIA GeForce <b>RTX 5080</b> (16 303 MiB VRAM, Blackwell <span class="mono">sm_120</span>, драйвер 610.88).</li>
+        <li><b>Стек:</b> Windows 11, Python 3.12.16, PyTorch <b>2.11.0+cu128</b>, CUDA 12.8 (<span class="mono">uv</span>).</li>
+        <li><b>Затраты:</b> пик <b>5.32 ГБ</b> VRAM, ~<b>15 мин</b> на один прогон (90 мин за все 6), инференс <b>1.45 мс/объект</b>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Вариант 7 · DGCNN на ScanObjectNN</span><span>2 / 12</span></div>
+</section>
+
+<!-- SLIDE 3: Dataset & Class Imbalance -->
+<section class="slide">
+  <div class="kicker">02 · Данные: ScanObjectNN OBJ_ONLY</div>
+  <h2>15 реальных классов и 4.6-кратный дисбаланс задают выбор метрик</h2>
+  <div style="display:grid;grid-template-columns:1.12fr 0.88fr;gap:22px;align-items:start">
+    <div class="img-box">
+      <img src="figures/02_class_counts.png" alt="Распределение по 15 классам" style="max-height:430px">
+      <p class="note" style="margin-top:6px">От 317/78 объектов у <span class="mono">cabinet</span> до 60/17 у <span class="mono">bag</span> и 65/17 у <span class="mono">toilet</span>.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="img-box">
+        <img src="figures/dataset_samples.png" alt="Примеры облаков ScanObjectNN" style="max-height:300px">
+      </div>
+      <div class="card">
+        <h3>Следствие для оценки качества</h3>
+        <p>Поскольку <span class="mono">cabinet</span> и <span class="mono">box</span> занимают <b>26% теста</b>, одна <b>Overall Accuracy</b> может скрывать провал редких классов. Обязательны <b>Mean Class Accuracy</b> (равный вес каждого из 15 классов) и <b>Macro F1-score</b>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Вариант 7 · DGCNN на ScanObjectNN</span><span>3 / 12</span></div>
+</section>
+
+<!-- SLIDE 4: Coordinate System & Rotation Protocol -->
+<section class="slide">
+  <div class="kicker">03 · Фиксация системы координат</div>
+  <h2>Вертикальная ось подтверждена как Y; тест вращается вокруг Y на 0°–180°</h2>
+  <div style="display:grid;grid-template-columns:0.96fr 1.04fr;gap:22px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="img-box">
+        <img src="figures/03_vertical_axis.png" alt="Сравнение размахов по X, Y, Z" style="max-height:285px">
+      </div>
+      <div class="card teal">
+        <h3>Почему именно ось Y</h3>
+        <ul>
+          <li>Вертикальные объекты максимальны по <b>Y</b>: <span class="mono">door</span> (1.31 vs 1.11/0.96), <span class="mono">cabinet</span> (0.76), <span class="mono">toilet</span> (0.66).</li>
+          <li>Плоский стол (<span class="mono">table</span>) минимален по <b>Y</b> (0.84 vs 1.41 в плоскости крышки XZ).</li>
+          <li>Центрирование к среднему + нормировка в единичную сферу <span class="mono">||p||₂ ≤ 1</span>.</li>
+        </ul>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="img-box">
+        <img src="figures/axis_verification.png" alt="Ортогональные проекции XY XZ ZY" style="max-height:305px">
+      </div>
+      <div class="img-box">
+        <img src="figures/04_rotation_strip.png" alt="Тестовый поворот двери вокруг оси Y" style="max-height:175px">
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Вариант 7 · DGCNN на ScanObjectNN</span><span>4 / 12</span></div>
+</section>
+
+<!-- SLIDE 5: Causal Discovery - Arbitrary Yaw & canonicalize_yaw -->
+<section class="slide">
+  <div class="kicker">04 · Ключевая находка эксперимента</div>
+  <h2>Без канонизации азимута «0°» не существует — нашли на первом прогоне</h2>
+  <div class="grid2" style="gap:24px;align-items:stretch">
+    <div class="card orange" style="display:flex;flex-direction:column;justify-content:space-between">
+      <div>
+        <div class="tag orange">Что сломалось на первом запуске</div>
+        <h3>Проблема: в ScanObjectNN курс в комнате произволен</h3>
+        <p style="margin-top:8px">Объекты вырезаны из реальных комнат ScanNet/SceneNN: все они стоят вертикально вдоль <b>Y</b>, но стулья, столы и шкафы в разных комнатах развёрнуты в любую сторону.</p>
+        <p style="margin-top:10px">Поэтому сеть <span class="mono">no_rot_aug</span> уже на обучающей выборке видела объекты под всевозможными углами, и при повороте теста эффект исчезал:</p>
+      </div>
+      <table style="margin-top:12px;background:#fff;border-radius:8px;overflow:hidden">
+        <tr><th>Угол</th><th>0°</th><th>90°</th><th>180°</th><th>Падение</th></tr>
+        <tr class="hl"><td>Первый прогон (без выравнивания)</td><td>0.788</td><td>0.785</td><td>0.793</td><td>0.0034</td></tr>
+      </table>
+      <p class="note" style="margin-top:10px">Вывод: без единого опорного направления нельзя измерить чувствительность к повороту от 0° к 90°. Этот прогон отброшен, код доработан.</p>
+    </div>
+
+    <div class="card teal" style="display:flex;flex-direction:column;justify-content:space-between">
+      <div>
+        <div class="tag">Решение: <span class="mono">canonicalize_yaw</span></div>
+        <h3>Единый азимут +X для train, val и test до разбиения</h3>
+        <svg viewBox="0 0 500 132" width="500" height="132" style="margin:10px 0;background:#fff;border:1px solid #c4e0e3;border-radius:8px">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f6e78"/>
+            </marker>
+          </defs>
+          <rect x="12" y="24" width="136" height="84" rx="8" fill="#f2f0eb"/>
+          <text x="80" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#141414">1. PCA в плане XZ</text>
+          <text x="80" y="75" text-anchor="middle" font-size="11.5" fill="#4a4945">главная ось v</text>
+          <text x="80" y="92" text-anchor="middle" font-size="11.5" fill="#4a4945">ков. матрицы 2×2</text>
+
+          <line x1="150" y1="66" x2="176" y2="66" stroke="#0f6e78" stroke-width="2" marker-end="url(#arr2)"/>
+
+          <rect x="180" y="24" width="142" height="84" rx="8" fill="#e4f1f2"/>
+          <text x="251" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#0f6e78">2. Поворот на +X</text>
+          <text x="251" y="75" text-anchor="middle" font-size="11.5" fill="#141414">θ = atan2(v_z, v_x)</text>
+          <text x="251" y="92" text-anchor="middle" font-size="11.5" fill="#4a4945">вокруг оси Y</text>
+
+          <line x1="324" y1="66" x2="350" y2="66" stroke="#0f6e78" stroke-width="2" marker-end="url(#arr2)"/>
+
+          <rect x="354" y="24" width="134" height="84" rx="8" fill="#e6effa"/>
+          <text x="421" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#2266b8">3. 3-й момент</text>
+          <text x="421" y="75" text-anchor="middle" font-size="11.5" fill="#141414">если E[x³] &lt; 0:</text>
+          <text x="421" y="92" text-anchor="middle" font-size="11.5" fill="#4a4945">поворот +180°</text>
+        </svg>
+        <ul>
+          <li>Знак собственного вектора PCA не определён; 3-й момент однозначно различает <b>0°</b> и <b>180°</b>.</li>
+          <li>Обработка одинакова для train, val и test (метки классов не используются — утечки нет).</li>
+        </ul>
+      </div>
+      <table style="margin-top:8px;background:#fff;border-radius:8px;overflow:hidden">
+        <tr><th>Пробник 20 эпох (сид 42)</th><th>0°</th><th>60°</th><th>90°</th><th>Падение / разброс</th></tr>
+        <tr class="hl-teal"><td>no_rot_aug</td><td>0.800</td><td>0.492</td><td>0.442</td><td>падение 0.358</td></tr>
+        <tr><td>with_rot_aug</td><td>0.790</td><td>0.788</td><td>0.787</td><td>разброс 0.007</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="foot"><span>Вариант 7 · DGCNN на ScanObjectNN</span><span>5 / 12</span></div>
+</section>
+
+<!-- SLIDE 6: DGCNN Architecture -->
+<section class="slide">
+  <div class="kicker">05 · Архитектура нейронной сети</div>
+  <h2>DGCNN (1.80M параметров): почему EdgeConv чувствителен к азимуту</h2>
+
+  <!-- Architecture SVG -->
+  <svg viewBox="0 0 1136 168" width="1136" height="168" style="background:#fff;border:1px solid #e2e0da;border-radius:12px;margin-bottom:20px;display:block">
+    <defs>
+      <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#141414"/>
+      </marker>
+    </defs>
+    <!-- Input -->
+    <rect x="16" y="44" width="118" height="72" rx="8" fill="#f2f0eb" stroke="#141414"/>
+    <text x="75" y="75" text-anchor="middle" font-size="13.5" font-weight="700" fill="#141414">XYZ облако</text>
+    <text x="75" y="96" text-anchor="middle" font-size="12" fill="#4a4945">(B, 3, 1024)</text>
+
+    <line x1="136" y1="80" x2="156" y2="80" stroke="#141414" stroke-width="1.8" marker-end="url(#arr3)"/>
+
+    <!-- EdgeConv 1-4 -->
+    <rect x="160" y="34" width="122" height="92" rx="8" fill="#fbece5" stroke="#d95f2a" stroke-width="1.5"/>
+    <text x="221" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="#d95f2a">EdgeConv 1</text>
+    <text x="221" y="79" text-anchor="middle" font-size="11.5" fill="#141414">k=20 · 6 → 64</text>
+    <text x="221" y="97" text-anchor="middle" font-size="11" fill="#4a4945">[x_j − x_i, x_i]</text>
+    <text x="221" y="114" text-anchor="middle" font-size="10.5" fill="#d95f2a">вход в осях XYZ!</text>
+
+    <line x1="284" y1="80" x2="300" y2="80" stroke="#141414" stroke-width="1.8" marker-end="url(#arr3)"/>
+
+    <rect x="304" y="44" width="108" height="72" rx="8" fill="#e4f1f2" stroke="#0f6e78"/>
+    <text x="358" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#0f6e78">EdgeConv 2</text>
+    <text x="358" y="93" text-anchor="middle" font-size="11.5" fill="#141414">k=20 · 128→64</text>
+
+    <line x1="414" y1="80" x2="430" y2="80" stroke="#141414" stroke-width="1.8" marker-end="url(#arr3)"/>
+
+    <rect x="434" y="44" width="114" height="72" rx="8" fill="#e4f1f2" stroke="#0f6e78"/>
+    <text x="491" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#0f6e78">EdgeConv 3</text>
+    <text x="491" y="93" text-anchor="middle" font-size="11.5" fill="#141414">k=20 · 128→128</text>
+
+    <line x1="550" y1="80" x2="566" y2="80" stroke="#141414" stroke-width="1.8" marker-end="url(#arr3)"/>
+
+    <rect x="570" y="44" width="114" height="72" rx="8" fill="#e4f1f2" stroke="#0f6e78"/>
+    <text x="627" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#0f6e78">EdgeConv 4</text>
+    <text x="627" y="93" text-anchor="middle" font-size="11.5" fill="#141414">k=20 · 256→256</text>
+
+    <!-- Skip concat lines -->
+    <path d="M 221 34 L 221 16 L 732 16 L 732 42" fill="none" stroke="#82807a" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <path d="M 358 44 L 358 16" fill="none" stroke="#82807a" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <path d="M 491 44 L 491 16" fill="none" stroke="#82807a" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <line x1="686" y1="80" x2="704" y2="80" stroke="#141414" stroke-width="1.8" marker-end="url(#arr3)"/>
+
+    <rect x="708" y="44" width="114" height="72" rx="8" fill="#e6effa" stroke="#2266b8"/>
+    <text x="765" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#2266b8">Concat + Conv1d</text>
+    <text x="765" y="93" text-anchor="middle" font-size="11.5" fill="#141414">512 → 1024</text>
+
+    <line x1="824" y1="80" x2="840" y2="80" stroke="#141414" stroke-width="1.8" marker-end="url(#arr3)"/>
+
+    <rect x="844" y="44" width="122" height="72" rx="8" fill="#e6effa" stroke="#2266b8"/>
+    <text x="905" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#2266b8">Max + Avg Pool</text>
+    <text x="905" y="93" text-anchor="middle" font-size="11.5" fill="#141414">вектор (B, 2048)</text>
+
+    <line x1="968" y1="80" x2="984" y2="80" stroke="#141414" stroke-width="1.8" marker-end="url(#arr3)"/>
+
+    <rect x="988" y="44" width="132" height="72" rx="8" fill="#141414"/>
+    <text x="1054" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">MLP Classifier</text>
+    <text x="1054" y="93" text-anchor="middle" font-size="11.5" fill="#d9d7d0">512 → 256 → 15</text>
+  </svg>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Почему динамический граф эффективен</h3>
+      <ul>
+        <li>На каждом слое <span class="mono">knn(x, k=20)</span> пересчитывает соседей уже в текущем пространстве признаков — объединяются семантически близкие детали (например, все 4 ножки стула), даже если они далеко в 3D.</li>
+        <li>Конкатенация 4 масштабов (64+64+128+256=512) + парный <span class="mono">Max+Avg</span> пулинг удерживает и локальные кромки, и общую форму.</li>
+      </ul>
+    </div>
+    <div class="card orange">
+      <h3>Откуда берётся уязвимость к повороту</h3>
+      <div class="formula">e_ij = MLP( [ x_j − x_i ; x_i ] ),  j ∈ N_20(i)</div>
+      <ul>
+        <li>И вектор ребра <span class="mono">x_j − x_i</span>, и абсолютная координата <span class="mono">x_i</span> в слое 1 привязаны к глобальному базису <b>(X, Y, Z)</b>.</li>
+        <li>При повороте на 90° вокруг Y компоненты <span class="mono">(x, z)</span> переходят в <span class="mono">(z, −x)</span>: без аугментации фильтры первого слоя этого просто не видели.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Вариант 7 · DGCNN на ScanObjectNN</span><span>6 / 12</span></div>
+</section>
+
+<!-- SLIDE 7: Training Curves & Hyperparameters -->
+<section class="slide">
+  <div class="kicker">06 · Обучение моделей (3 сида × 150 эпох)</div>
+  <h2>Аугментация поворотами сдерживает переобучение и снижает val loss с 0.70 до 0.50</h2>
+  <div style="display:grid;grid-template-columns:1.34fr 0.66fr;gap:22px;align-items:start">
+    <div class="img-box">
+      <img src="figures/learning_curves.png" alt="Кривые потерь и точности" style="max-height:430px">
+      <p class="note" style="margin-top:6px">Сплошная линия — <span class="mono">val</span> (коридор ± std по сидам 42, 123, 2026), пунктир — <span class="mono">train</span>.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card">
+        <h3>Параметры обучения</h3>
+        <table>
+          <tr><td>Loss</td><td>Cross-Entropy</td></tr>
+          <tr><td>Оптимизатор</td><td>AdamW (lr=1e-3, wd=1e-4)</td></tr>
+          <tr><td>Scheduler</td><td>CosineAnnealingLR (→ 1e-5)</td></tr>
+          <tr><td>Batch / Эпох</td><td>32 / 150 (best по val OA)</td></tr>
+          <tr><td>VRAM / Время</td><td>5.32 ГБ / ~15 мин/сид</td></tr>
+        </table>
+      </div>
+      <div class="card teal">
+        <h3>Ключевой эффект на кривых</h3>
+        <ul>
+          <li><b><span class="mono">no_rot_aug</span>:</b> <span class="mono">train OA → 1.00</span>, но <span class="mono">val loss ≈ 0.70</span> (запоминание фиксированной позы, Val OA <b>0.8790 ± 0.0071</b>).</li>
+          <li><b><span class="mono">with_rot_aug</span>:</b> геометрическая регуляризация, <span class="mono">val loss ≈ 0.50</span>, Val OA вырастает до <b>0.8866 ± 0.0076</b>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Вариант 7 · DGCNN на ScanObjectNN</span><span>7 / 12</span></div>
+</section>
+
+<!-- SLIDE 8: Main Result - Rotation Curves -->
+<section class="slide">
+  <div class="kicker">07 · Главный экспериментальный результат</div>
+  <h2>Поворот на 90° обваливает базовый DGCNN на 35.3 п.п.; аугментация выравнивает кривую</h2>
+  <div class="img-box" style="margin-bottom:10px">
+    <img src="figures/rotation_metrics.png" alt="OA, mAcc и Macro F1 от угла поворота" style="max-height:300px">
+  </div>
+  <div class="grid3">
+    <div class="card orange" style="padding:13px 16px">
+      <div class="tag orange">Без аугментации (90°)</div>
+      <div class="kpi orange" style="font-size:34px">−35.3 п.п.</div>
+      <p style="font-size:14.5px">OA падает с <b>0.8101</b> (0°) до <b>0.4573</b> (90°); <b>Macro F1</b> обрушивается более чем вдвое: с <b>0.7807</b> до <b>0.3657</b>.</p>
+    </div>
+    <div class="card teal" style="padding:13px 16px">
+      <div class="tag">С аугментацией (0°..180°)</div>
+      <div class="kpi teal" style="font-size:34px">1.03 п.п.</div>
+      <p style="font-size:14.5px">Полный разброс OA по всем углам — всего <b>0.8348 – 0.8451</b>; Macro F1 держится на <b>0.8178 – 0.8339</b>.</p>
+    </div>
+    <div class="card blue" style="padding:13px 16px">
+      <div class="tag blue">Бонус даже в 0°</div>
+      <div class="kpi blue" style="font-size:34px">+3.50 п.п.</div>
+      <p style="font-size:14.5px">Аугментация поворотами улучшает и каноническую позу 0°: <b>0.8101 → 0.8451</b> по OA и <b>+5.32 п.п.</b> по Macro F1.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Вариант 7 · DGCNN на ScanObjectNN</span><span>8 / 12</span></div>
+</section>
+
+<!-- SLIDE 9: Per-Class Physics (90 collapse & 180 recovery) -->
+<section class="slide">
+  <div class="kicker">08 · Геометрическое объяснение кривых</div>
+  <h2>Почему на 90° рушатся вытянутые объекты, а на 180° точность возвращается</h2>
+  <div style="display:grid;grid-template-columns:1.05fr 0.95fr;gap:22px;align-items:start">
+    <div class="img-box">
+      <img src="figures/per_class_rotation_drop.png" alt="Падение точности по классам" style="max-height:475px">
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card orange">
+        <h3>1. Обвал плоских и анизотропных классов на 90°</h3>
+        <p>При 90° длинная ось объекта уходит с <b>+X</b> на <b>+Z</b> — профили переворачиваются:</p>
+        <ul style="margin-top:6px">
+          <li><span class="mono">display</span>: 0.913 → <b>0.000</b> · <span class="mono">desk</span>: 0.873 → <b>0.000</b></li>
+          <li><span class="mono">toilet</span>: 0.902 → <b>0.020</b> · <span class="mono">door</span>: 0.857 → <b>0.061</b></li>
+          <li><span class="mono">chair</span>: 0.689 → <b>0.022</b> · <span class="mono">sink</span>: 0.794 → <b>0.175</b></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>2. Кто держится на 90° и почему</h3>
+        <p>Компактные в плане XZ классы (<span class="mono">cabinet</span> 0.996, <span class="mono">bed</span> 0.817, <span class="mono">pillow</span> 0.784, <span class="mono">sofa</span> 0.750) почти не меняют силуэт в осях (X, Z) — более того, <span class="mono">cabinet</span> становится «аттрактором» для прочих классов.</p>
+      </div>
+      <div class="card teal">
+        <h3>3. Эффект 180° (<span class="mono">OA = 0.7980</span>)</h3>
+        <p>Поворот на 180° возвращает огибающую обратно на ось <b>X</b>: симметричная мебель (<span class="mono">display, door, table</span>) восстанавливается полностью, а явно несимметричный спереди/сзади <span class="mono">toilet</span> падает с <b>0.902</b> до <b>0.725</b>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Вариант 7 · DGCNN на ScanObjectNN</span><span>9 / 12</span></div>
+</section>
+
+<!-- SLIDE 10: Confusion Matrices 0 vs 90 -->
+<section class="slide">
+  <div class="kicker">09 · Матрицы ошибок (<span class="mono">no_rot_aug</span>)</div>
+  <h2>На 90° диагональ рассыпается в классы-аттракторы <span class="mono">cabinet</span>, <span class="mono">box</span> и <span class="mono">pillow</span></h2>
+  <div class="grid2" style="gap:18px;align-items:start">
+    <div class="img-box">
+      <img src="figures/confusion_matrix_0deg.png" alt="Матрица ошибок 0°" style="max-height:335px">
+      <p class="note" style="margin-top:4px"><b>0°:</b> чёткая диагональ (OA = 0.8101), основная трудность — <span class="mono">bin</span> (0.27).</p>
+    </div>
+    <div class="img-box">
+      <img src="figures/confusion_matrix_90deg.png" alt="Матрица ошибок 90°" style="max-height:335px">
+      <p class="note" style="margin-top:4px"><b>90°:</b> массовая путаница — <span class="mono">display → box</span> (<b>83%</b>), <span class="mono">desk → cabinet</span> (<b>75%</b>), <span class="mono">toilet → cabinet</span> (<b>61%</b>), <span class="mono">door → cabinet</span> (<b>60%</b>), <span class="mono">chair → pillow</span> (<b>59%</b>).</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:10px;padding:10px 16px">
+    <p style="font-size:14.5px"><b>Почему именно <span class="mono">cabinet</span> и <span class="mono">box</span>?</b> После выравнивания на +X плоский монитор или парта при развороте на 90° сжимаются вдоль X и вытягиваются вдоль Z — их проекция в глобальных осях совпадает с габаритами тумбы или коробки.</p>
+  </div>
+  <div class="foot"><span>Вариант 7 · DGCNN на ScanObjectNN</span><span>10 / 12</span></div>
+</section>
+
+<!-- SLIDE 11: 3D Predictions Gallery -->
+<section class="slide">
+  <div class="kicker">10 · Визуальный разбор примеров (не менее 5 объектов)</div>
+  <h2>Истинный и предсказанный классы: 0° vs 90° без аугментации и с ней</h2>
+  <div class="img-box" style="margin-bottom:10px">
+    <img src="figures/predictions_gallery.png" alt="Галерея 3D предсказаний" style="max-height:400px">
+  </div>
+  <div class="grid2" style="gap:18px">
+    <div class="card teal" style="padding:10px 16px">
+      <p style="font-size:14.5px"><b>Верхний ряд (0°, <span class="mono">no_rot_aug</span>):</b> <span class="mono">chair</span>, <span class="mono">display</span>, <span class="mono">table</span>, <span class="mono">toilet</span> уверенно распознаются с вероятностью <b>1.00</b>.</p>
+    </div>
+    <div class="card orange" style="padding:10px 16px">
+      <p style="font-size:14.5px"><b>Нижний ряд (90°):</b> <span class="mono">bed → cabinet</span>, <span class="mono">bin → cabinet</span>, <span class="mono">box → pillow</span>, <span class="mono">chair → pillow</span>, но модель <span class="mono">with_rot_aug</span> безошибочно возвращает все 4 истинных класса.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Вариант 7 · DGCNN на ScanObjectNN</span><span>11 / 12</span></div>
+</section>
+
+<!-- SLIDE 12: Conclusions & Real LiDAR Transfer -->
+<section class="slide" style="display:flex;flex-direction:column;justify-content:space-between">
+  <div>
+    <div class="kicker">11 · Итоговые выводы и практическая значимость</div>
+    <h2>Что доказал эксперимент и что важно для реального LiDAR</h2>
+    <div class="grid3" style="margin-top:8px">
+      <div class="card orange">
+        <div class="tag orange">1. Диагноз</div>
+        <h3>DGCNN не инвариантен к курсу</h3>
+        <p>При фиксированном базисе без ротационной аугментации поворот на 90° роняет OA с <b>0.810</b> до <b>0.457</b> (−35.3 п.п.), а Macro F1 — с <b>0.781</b> до <b>0.366</b>. Причина — опора EdgeConv на глобальные оси XYZ.</p>
+      </div>
+      <div class="card teal">
+        <div class="tag">2. Решение</div>
+        <h3>Аугментация вокруг Y — без доплаты</h3>
+        <p>Случайный поворот на [0°, 360°) вокруг вертикали при обучении не меняет число параметров (<b>1.80M</b>) и память (<b>5.32 ГБ</b>), снижает разброс по углам до <b>1.03 п.п.</b> и даёт <b>+3.5 п.п.</b> даже на 0°.</p>
+      </div>
+      <div class="card blue">
+        <div class="tag blue">3. Перенос на LiDAR</div>
+        <h3>Реальные сенсоры жёстче</h3>
+        <p>В реальном LiDAR добавляются: произвольный курс объекта, односторонняя 2.5D-окклюзия, спад плотности как 1/r² и фон от пола/стен — поэтому ротационная аугментация или SO(2)-инвариантные признаки обязательны.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card white" style="padding:18px 22px">
+    <h3>Артефакты и воспроизводимость</h3>
+    <div class="grid2" style="gap:20px;margin-top:6px">
+      <ul>
+        <li><b>Код и веса:</b> <span class="mono">pc-07-dgcnn-rotation/</span> (<span class="mono">uv</span>, 6 чекпоинтов <span class="mono">.pt</span>, <span class="mono">REPORT.md</span>, <span class="mono">validate_results.py</span> = PASS).</li>
+        <li><b>Визуализация:</b> Matplotlib (300 DPI) + модуль Open3D (<span class="mono">src/visualize_open3d.py</span>).</li>
+      </ul>
+      <ul>
+        <li><b>Воспроизводимый пайплайн:</b> данные <span class="mono">OBJ_ONLY</span> → 6×150 эпох RTX 5080 → валидация и отчёт.</li>
+        <li><b>Команда воспроизведения:</b> <span class="mono">uv sync && uv run python -m src.run_all --resume</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot"><span>Вариант 7 · DGCNN на ScanObjectNN · Чащин Д. В., М01-604</span><span>12 / 12</span></div>
+</section>
+
+</body>
+</html>

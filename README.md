@@ -35,3 +35,4 @@ chashchin_cv/
 |---|---|---|---|
 | Р7 | [`referat-07-tls`](referat-07-tls/) | Реферат: наземные лазерные сканеры (TLS) | презентация готова |
 | CC7 | [`cc-07-vertical-deviation`](cc-07-vertical-deviation/) | Вертикальное отклонение от наклонной плоскости: CloudCompare и Python | расчёт и презентация готовы |
+| П7 | [`pc-07-dgcnn-rotation`](pc-07-dgcnn-rotation/) | Классификация 3D-объектов (DGCNN на ScanObjectNN, повороты) | эксперименты, отчёт и презентация готовы |

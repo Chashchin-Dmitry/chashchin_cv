@@ -1,0 +1,80 @@
+{
+  "dataset": "ScanObjectNN_OBJ_ONLY",
+  "train_count": 2309,
+  "test_count": 581,
+  "points_per_object_raw": 2048,
+  "num_classes": 15,
+  "configured_vertical_axis": "y",
+  "train_class_counts": {
+    "bag": 60,
+    "bed": 161,
+    "bin": 89,
+    "box": 272,
+    "cabinet": 317,
+    "chair": 119,
+    "desk": 139,
+    "display": 179,
+    "door": 218,
+    "pillow": 187,
+    "shelf": 113,
+    "sink": 84,
+    "sofa": 94,
+    "table": 212,
+    "toilet": 65
+  },
+  "test_class_counts": {
+    "bag": 17,
+    "bed": 40,
+    "bin": 28,
+    "box": 75,
+    "cabinet": 78,
+    "chair": 30,
+    "desk": 42,
+    "display": 42,
+    "door": 49,
+    "pillow": 54,
+    "shelf": 22,
+    "sink": 21,
+    "sofa": 24,
+    "table": 42,
+    "toilet": 17
+  },
+  "upright_class_spans_raw": {
+    "chair": {
+      "count": 119,
+      "mean_span_x": 1.4459667205810547,
+      "mean_span_y": 0.8985304236412048,
+      "mean_span_z": 1.1912949085235596
+    },
+    "door": {
+      "count": 218,
+      "mean_span_x": 1.1100842952728271,
+      "mean_span_y": 1.3092831373214722,
+      "mean_span_z": 0.9642117023468018
+    },
+    "table": {
+      "count": 212,
+      "mean_span_x": 1.4119101762771606,
+      "mean_span_y": 0.8349580764770508,
+      "mean_span_z": 1.4129005670547485
+    },
+    "cabinet": {
+      "count": 317,
+      "mean_span_x": 0.6551737785339355,
+      "mean_span_y": 0.7590375542640686,
+      "mean_span_z": 0.6463847160339355
+    },
+    "toilet": {
+      "count": 65,
+      "mean_span_x": 0.5805583000183105,
+      "mean_span_y": 0.6554250121116638,
+      "mean_span_z": 0.6261492967605591
+    },
+    "bed": {
+      "count": 161,
+      "mean_span_x": 0.4457986056804657,
+      "mean_span_y": 0.5476722717285156,
+      "mean_span_z": 0.42622631788253784
+    }
+  }
+}

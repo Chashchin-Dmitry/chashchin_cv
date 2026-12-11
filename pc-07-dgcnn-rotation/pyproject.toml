@@ -1,0 +1,35 @@
+[project]
+name = "mmopi-hw3-dgcnn-scanobjectnn"
+version = "0.1.0"
+description = "MMOPI Practical Work (Variant 7): DGCNN classification on ScanObjectNN under object rotations"
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "torch>=2.7.0",
+    "numpy>=1.26",
+    "h5py>=3.10",
+    "scikit-learn>=1.4",
+    "matplotlib>=3.8",
+    "tqdm>=4.66",
+    "huggingface-hub>=0.25",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+viz3d = [
+    "open3d>=0.18",
+]
+hf-parquet = [
+    "datasets>=2.18",
+    "pyarrow>=15.0",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu128", marker = "sys_platform == 'win32' or sys_platform == 'linux'" },
+]
