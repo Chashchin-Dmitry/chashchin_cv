@@ -1,7 +1,7 @@
-"""Рисунки для слайдов: вид сбоку, схема dz против перпендикуляра, гистограммы dz.
+"""Рисунки для слайдов: вид сбоку, схема dz против перпендикуляра, гистограммы dz и 2D/3D-визуализации.
 
-Читает data/source.txt и results/{cc_dz,python_dz}.txt.
-Запуск: uv run src/figures.py  → figures/*.svg
+Читает data/source.txt и results/{cc_dz,cc_dz_rgb,python_dz}.txt.
+Запуск: uv run src/figures.py  → figures/*.svg и figures/*.png
 """
 
 from pathlib import Path
@@ -117,3 +117,94 @@ fig.savefig(OUT / "dz_hist.svg", transparent=True)
 plt.close(fig)
 
 print("figures:", *sorted(p.name for p in OUT.glob("*.svg")))
+
+# --- (г) визуализация реального экспорта CloudCompare (cc_dz_rgb.txt, вид FRONT) ---
+cc_rgb = load(ROOT / "results" / "cc_dz_rgb.txt")
+rgb_colors = np.column_stack([cc_rgb["R"], cc_rgb["G"], cc_rgb["B"]]) / 255.0
+
+fig, ax = plt.subplots(figsize=(5.4, 4.3))
+fig.patch.set_facecolor("#1d222b")
+ax.set_facecolor("#1d222b")
+ax.plot(xs, A * xs + B, color="#aeb7c4", lw=1.2, ls="--", zorder=2, label="z = 0.1x + 1")
+ax.scatter(
+    cc_rgb["X"],
+    cc_rgb["Z"],
+    c=rgb_colors,
+    s=26,
+    edgecolors="#3a4250",
+    linewidths=0.45,
+    zorder=3,
+)
+sm = plt.cm.ScalarMappable(cmap=CMAP, norm=NORM)
+sm.set_array([])
+cb = fig.colorbar(sm, ax=ax, pad=0.03, fraction=0.046, ticks=[-LIM, 0, LIM])
+cb.set_label("dz, м", color="#e6eaf0", fontsize=10)
+cb.ax.yaxis.set_tick_params(color="#aeb7c4", labelcolor="#e6eaf0", labelsize=9)
+cb.outline.set_visible(False)
+
+ax.set_title("CloudCompare export (cc_dz_rgb.txt) · FRONT", color="#f2f4f8", fontsize=11, fontweight="bold", pad=8)
+ax.set_xlabel("X, м", color="#cbd2dc", fontsize=10)
+ax.set_ylabel("Z, м", color="#cbd2dc", fontsize=10)
+ax.set_xlim(-0.1, 5.1)
+ax.tick_params(colors="#aeb7c4", labelsize=9)
+for s in ("top", "right"):
+    ax.spines[s].set_visible(False)
+for s in ("left", "bottom"):
+    ax.spines[s].set_color("#4b5563")
+ax.grid(color="#2e3644", lw=0.7)
+ax.set_axisbelow(True)
+ax.legend(loc="upper left", frameon=False, labelcolor="#cbd2dc", fontsize=9)
+fig.text(
+    0.47,
+    0.015,
+    f"SF: X_coord [{cc_rgb['X_coord'].min():.2f}..{cc_rgb['X_coord'].max():.2f}] -> a_X -> plane_z -> dz [{cc_rgb['dz'].min():+.3f}..{cc_rgb['dz'].max():+.3f}] м",
+    ha="center",
+    color="#9aa4b2",
+    fontsize=7.8,
+)
+fig.tight_layout(rect=[0, 0.04, 1, 1])
+fig.savefig(OUT / "cc_export_view.png", dpi=220, facecolor=fig.get_facecolor())
+plt.close(fig)
+
+# --- (д) 3D-визуализация расчёта Python (python_dz.txt) ---
+py_tbl = load(ROOT / "results" / "python_dz.txt")
+py_rmse = float(np.sqrt(np.mean(py_tbl["dz"] ** 2)))
+
+fig = plt.figure(figsize=(5.4, 4.3))
+fig.patch.set_facecolor("#fbfaf7")
+ax3 = fig.add_subplot(111, projection="3d")
+ax3.set_facecolor("#fbfaf7")
+gx, gy = np.meshgrid(np.linspace(0, 5, 10), np.linspace(0, 5, 10))
+gz = A * gx + B
+ax3.plot_surface(gx, gy, gz, color="#9a9a9a", alpha=0.22, edgecolor="none")
+sc3 = ax3.scatter(
+    py_tbl["X"],
+    py_tbl["Y"],
+    py_tbl["Z"],
+    c=py_tbl["dz"],
+    cmap=CMAP,
+    norm=NORM,
+    s=22,
+    edgecolors="#52514e",
+    linewidths=0.35,
+    depthshade=False,
+)
+cb3 = fig.colorbar(sc3, ax=ax3, pad=0.14, shrink=0.72, ticks=[-LIM, 0, LIM])
+cb3.set_label("dz, м", fontsize=9.5, color=INK2)
+cb3.ax.tick_params(labelsize=8.5, colors=INK2)
+cb3.outline.set_visible(False)
+
+ax3.view_init(elev=18, azim=-58)
+ax3.set_xlim(0, 5)
+ax3.set_ylim(0, 5)
+ax3.set_zlim(0.9, 1.6)
+ax3.set_xlabel("X, м", fontsize=9, labelpad=4)
+ax3.set_ylabel("Y, м", fontsize=9, labelpad=4)
+ax3.set_zlabel("Z, м", fontsize=9, labelpad=4)
+ax3.tick_params(labelsize=8)
+ax3.set_title(f"Python (python_dz.txt) · 3D, RMSE = {py_rmse:.6f} м", fontsize=10.5, fontweight="bold", pad=6)
+fig.subplots_adjust(left=0.02, right=0.88, top=0.90, bottom=0.06)
+fig.savefig(OUT / "py_3d_view.png", dpi=220, facecolor=fig.get_facecolor())
+plt.close(fig)
+
+print("pngs:", *sorted(p.name for p in OUT.glob("*.png")))

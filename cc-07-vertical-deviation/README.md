@@ -14,7 +14,7 @@
 | `cloudcompare/dz_bwr.xml` | шкала для Color Scales Manager: −0.05 синий, 0 белый, +0.05 красный |
 | `src/compute_dz.py` | реализация на Python (NumPy + Plotly) |
 | `src/compare.py` | проверка по ID → `results/comparison.md` |
-| `src/figures.py` | рисунки для слайдов → `figures/*.svg` |
+| `src/figures.py` | рисунки для слайдов → `figures/*.svg, *.png` |
 | `results/cc_dz.txt`, `cc_dz.bin`, `cc_dz_rgb.txt` | результат CloudCompare: все промежуточные поля, проект, dz в RGB |
 | `results/python_dz.txt`, `dz_plotly.html` | результат Python и автономный интерактивный HTML |
 | `CC07_Chashchin.pdf`, `slides.html`, `build.sh` | презентация и её сборка |
@@ -27,7 +27,7 @@ uv run src/generate.py          # data/source.txt
 ./cloudcompare/run_cc.sh        # results/cc_dz*.txt (нужен CloudCompare в /Applications)
 uv run src/compute_dz.py        # results/python_dz.txt, results/dz_plotly.html
 uv run src/compare.py           # results/comparison.md
-uv run src/figures.py           # figures/*.svg
+uv run src/figures.py           # figures/*.svg, *.png
 ./build.sh                      # CC07_Chashchin.pdf (нужен Google Chrome)
 ```
 
